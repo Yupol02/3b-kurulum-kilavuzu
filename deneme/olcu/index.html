@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf9f5">
+<title>Ölçü denemesi</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../stil.css?v=2d332f7c">
+<script src="../oda.js?v=2d332f7c"></script>
+</head>
+<body>
+<main class="olc">
+  <h1>Ölçü denemesi</h1>
+  <p>Telefon 2 metrelik bir şeridi yere koyacak. Yanına gerçek metre uzatıp şeridin gerçekten 2 metre olup olmadığına bakıyoruz.</p>
+  <div class="uyari" id="uyari" role="status"><p></p><button id="adresKopya" hidden>Bağlantıyı kopyala</button></div>
+
+  <button class="oda" data-model="serit" data-baslik="Yer şeridi, 200 cm"><img src="../resim-serit.jpg?v=2d332f7c" alt=""><span><b>Yer şeridini aç</b>Tam 200 cm, iki ucu kırmızı</span></button>
+  <ol>
+    <li>En az 2,5 metrelik bir metreyi düz zemine ser, kilitle.</li>
+    <li>Şeridi aç, telefonu yavaşça gezdir. Şeridi parmağınla metrenin hemen yanına çek, iki parmağınla çevirip metreye paralel yap. Metre şeritten biraz önce başlasın.</li>
+    <li>Şeridin 0 ucunun üstünde dur, telefonu dümdüz aşağı tut. Kırmızının dış kenarı metrede kaç cm’de: <b>Baş</b>.</li>
+    <li>Ekrana dokunmadan 200 ucuna yürü, aynı şekilde oku: <b>Son</b>. Beğenmesen de yaz, sonradan değiştirme.</li>
+    <li>Görüntüleyiciyi kapat, yeniden aç, tekrarla. Bir zeminde 5 kez, başka bir zeminde 5 kez.</li>
+  </ol>
+  <p class="soluk">Bir kez de 0 ucuna geri dönüp bak: şerit yerinden kaydıysa en alttaki nota yaz.</p>
+
+  <section>
+    <h2>Okumalar</h2>
+    <label>Telefon<select id="tel"><option value="">Seç</option><option>iPhone 13</option><option>Diğer iPhone</option><option>Android</option></select></label>
+    <p class="soluk" id="baska" hidden></p>
+    <label>Tam modeli<input type="text" id="model" autocomplete="off" placeholder="Örneğin iPhone 15 ya da Galaxy A54"></label>
+    <div id="zeminler"></div>
+    <div class="sonuc" id="sonuc" role="status"></div>
+  </section>
+
+  <section>
+    <h2>Bunlara da bak</h2>
+    <button class="oda" data-model="ayakkabilik" data-baslik="80 × 45 × 32 cm, minderle 49,5 cm yüksek"><img src="../resim-ayakkabilik.jpg?v=2d332f7c" alt=""><span><b>Duran ürün</b>80 × 45 × 32 cm, minderle 49,5 cm yüksek</span></button>
+    <button class="oda" data-model="kurulum" data-baslik="Kurulum, 9 adım"><img src="../resim-kurulum.jpg?v=2d332f7c" alt=""><span><b>Kurulum filmi</b>35 saniye. Önünde 1 metre, arkasında yarım metre boş yer olsun. Android’de bitince yarım dakika bekleyip baştan başlar, bu normal.</span></button>
+    <button class="oda" data-model="dolap" data-baslik="Gardırop yeri, 180 × 210 × 60 cm"><img src="../resim-dolap.jpg?v=2d332f7c" alt=""><span><b>Gardırop çerçevesi</b>180 × 210 × 60 cm</span></button>
+    <p class="soluk">Şerit yalnız yerdeki boyu sınar. Yükseklik için duvarda 210 cm’ye bant yapıştır, çerçeveyi bandın hemen önüne koy.</p>
+    <div id="sorular"></div>
+    <label>Not: gözüne takılan bir şey<input type="text" id="not" autocomplete="off"></label>
+  </section>
+
+  <button class="kopya" id="kopya">Sonucu kopyala</button>
+  <p class="soluk">Yazdıkların yalnız bu telefonda durur, hiçbir yere gönderilmez. Kopyaladığını sohbete yapıştırman yeter.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s), GERCEK = 200, IKI = [1, 2], BES = [1, 2, 3, 4, 5];
+const SORU = ['Film kendiliğinden oynadı mı?', 'Film takıldı mı?', 'Film bitince ürün tamam olarak kaldı mı?', 'İki parmakla ürünün boyu değişti mi?', 'Ürün yere basıyor mu?', 'Yere bantla işaret koy, duran ürünü ve filmi oraya yerleştir. Ürün aynı yerde mi bitiyor?', 'Çerçevenin üstü 210 cm bandına 4 cm’den yakın mı?'];
+let S = {}; try { S = JSON.parse(localStorage.getItem('olcu') || '{}'); } catch { }
+const kayit = () => { const k = $('#tel').value; return S[k] ??= { model: '', not: '', oku: {}, soru: {}, zemin: {} }; };
+const sakla = () => { try { localStorage.setItem('olcu', JSON.stringify(S)); localStorage.setItem('olcu-tel', $('#tel').value); } catch { } };
+const say = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const yaz = n => (Math.round(n * 100) / 100).toString().replace('.', ',');
+const dolu = k => Object.values(S[k]?.oku || {}).filter(v => v && v.trim()).length;
+const oku = (z, i) => { const o = kayit().oku, bas = say(o[`${z}${i}b`]), son = say(o[`${z}${i}s`]); return bas === null || son === null ? null : { bas, son, boy: Math.abs(son - bas) }; };
+const supheli = v => v.boy < 150 || v.boy > 250;                       // yazım hatası olabilir; atılmaz, yalnız sorulur
+const ortanca = d => { const s = [...d].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const hatalar = z => BES.map(i => oku(z, i)).filter(Boolean).map(v => Math.abs(v.boy - GERCEK) / GERCEK * 100);
+function ozet() { const h = IKI.map(hatalar), t = h.flat(); if (!t.length) return null; const o = ortanca(t), e = Math.max(...t); return { n: t.length, o, e, zemin: h.map(d => d.length ? ortanca(d) : null), tamam: t.length === 10, gecti: o <= 2 && e <= 5 }; }
+const zeminYaz = r => r.zemin.map((v, i) => v === null ? '' : `${i + 1}. zemin ortanca %${yaz(v)}`).filter(Boolean).join(', ');
+function hesapla() {
+  const r = ozet(), e = $('#sonuc'), acik = r && r.tamam && $('#tel').value;
+  // Sonuç on okuma bitene kadar görünmez: 200'e yaklaştığını görmek sonraki okumayı etkiler
+  let sor = 0; for (const z of IKI) for (const i of BES) { const v = oku(z, i), c = $(`#c${z}${i}`), s = v && supheli(v); if (s) sor++; c.className = s ? 'denetle' : ''; c.textContent = !v ? '' : s ? 'Denetle' : acik ? yaz(v.boy) + ' cm' : 'Yazıldı'; }
+  const soru = sor ? `<p class="kotu">“Denetle” yazan ${sor} satıra bir daha bak, rakam eksik ya da fazla olabilir.</p>` : '';
+  if (!acik) { e.innerHTML = `<p>${r ? r.n : 0} / 10 okuma${r && r.tamam ? '. Sonuç için yukarıdan telefonu seç.' : ''}</p>${soru}${r && r.tamam ? '' : '<p class="soluk">Sonuç on okuma bitince çıkar.</p>'}`; return; }
+  e.innerHTML = `<b class="${r.gecti ? 'iyi' : 'kotu'}">${r.gecti ? 'Sınırların içinde' : 'Sınırların dışında'}</b><p>Ortanca hata %${yaz(r.o)} (sınır %2), en büyük hata %${yaz(r.e)} (sınır %5)</p><p class="soluk">${zeminYaz(r)}</p>${soru}`;
+}
+function ciz() {
+  const k = kayit(), sec = $('#tel').value, baska = Object.keys(S).filter(a => a && a !== sec && dolu(a)); $('#baska').hidden = !baska.length; $('#baska').textContent = baska.length ? `Bu telefonda ayrıca ${baska.join(' ve ')} için yazılmış okumalar duruyor.` : '';
+  $('#model').value = k.model; $('#not').value = k.not;
+  $('#zeminler').innerHTML = IKI.map(z => `<div class="zemin"><h3>${z}. zemin</h3><label>Zemin türü<input type="text" data-z="${z}" autocomplete="off" placeholder="Parke, halı, seramik"></label><table><thead><tr><th></th><th>Baş (cm)</th><th>Son (cm)</th><th></th></tr></thead><tbody>${BES.map(i => `<tr><td>${i}</td>${['b', 's'].map(u => `<td><input type="text" inputmode="decimal" autocomplete="off" aria-label="${z}. zemin ${i}. deneme, ${u === 'b' ? 'baş' : 'son'}" data-o="${z}${i}${u}"></td>`).join('')}<td id="c${z}${i}"></td></tr>`).join('')}</tbody></table></div>`).join('');
+  document.querySelectorAll('[data-o]').forEach(e => { e.value = k.oku[e.dataset.o] ?? ''; }); document.querySelectorAll('[data-z]').forEach(e => { e.value = k.zemin[e.dataset.z] ?? ''; });
+  $('#sorular').innerHTML = SORU.map((s, i) => `<label class="soru"><span>${s}</span><select data-s="${i}"><option></option><option>Evet</option><option>Hayır</option></select></label>`).join('');
+  document.querySelectorAll('[data-s]').forEach(e => { e.value = k.soru[e.dataset.s] ?? ''; }); hesapla();
+}
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'tel') { if (t.value && !dolu(t.value) && dolu('')) { S[t.value] = S['']; delete S['']; } sakla(); ciz(); return; }      // telefon seçilmeden yazılanlar seçilen telefona geçer
+  const k = kayit(); if (t.dataset.o) k.oku[t.dataset.o] = t.value; else if (t.dataset.s) k.soru[t.dataset.s] = t.value; else if (t.dataset.z) k.zemin[t.dataset.z] = t.value; else if (t.id === 'model') k.model = t.value; else if (t.id === 'not') k.not = t.value; sakla();
+});
+document.addEventListener('change', e => { if (e.target.dataset.o) hesapla(); });
+function metin() {
+  const k = kayit(), r = ozet(), s = [`Ölçü denemesi: ${$('#tel').value || 'telefon seçilmedi'}${k.model ? ' (' + k.model + ')' : ''}`];
+  for (const z of IKI) s.push(`${z}. zemin${k.zemin[z] ? ' (' + k.zemin[z] + ')' : ''}: ` + BES.map(i => { const v = oku(z, i); return v ? `${yaz(v.bas)}→${yaz(v.son)}` + (r.tamam ? ` (${yaz(v.boy)})` : '') : '–'; }).join(' / '));
+  if (r) s.push(r.tamam ? `Ortanca hata %${yaz(r.o)}, en büyük %${yaz(r.e)}, ${zeminYaz(r)}, 10/10 okuma: sınırların ${r.gecti ? 'içinde' : 'dışında'}` : `${r.n}/10 okuma`);
+  SORU.forEach((q, i) => { if (k.soru[i]) s.push(`${q} ${k.soru[i]}`); }); if (k.not) s.push('Not: ' + k.not); return s.join('\n');
+}
+$('#kopya').addEventListener('click', async e => { const m = metin(); try { await navigator.clipboard.writeText(m); e.target.textContent = 'Kopyalandı'; } catch { prompt('Kopyala:', m); } setTimeout(() => { e.target.textContent = 'Sonucu kopyala'; }, 2500); });
+try { $('#tel').value = localStorage.getItem('olcu-tel') || ''; } catch { }
+ciz();
+</script>
+</body>
+</html>
