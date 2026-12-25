@@ -1,7 +1,7 @@
 // Ürünü odada gerçek boyunda gösterir. iPhone'da Apple'ın görüntüleyicisi, Android'de sayfanın kendi kamerası (WebXR) açılır.
 // Google'ın hazır görüntüleyicisi (Scene Viewer) kullanılmaz: 26 Ekim 2026'dan beri kapalı. Boy iki yolda da kilitlidir.
 (() => {
-  const ua = navigator.userAgent, kok = new URL('./', document.currentScript.src), SURUM = '4f83c0e3', ADIMLAR = ["Milleri yan panellerin iç yüzüne, bilezik panele değene kadar vidalayın.","Kavelaları yan panellerin iç yüzündeki geniş deliklere elinizle bastırın.","Sol paneli yatık bırakın; arka desteği ve iki rafı yukarıdan geçirin.","Sağ paneli üstten kapatın, arada boşluk kalmayana kadar bastırın.","Gövdeyi sırtüstü yatırın. Kilitleri oku kenara bakacak şekilde takın, saat yönünde çeyrek tur çevirin.","Ayak vidalarını alt rafa yarısına kadar sıkın, ayakları üzerlerine çevirin.","Gövdeyi kaldırıp arkasını çevirin. Arka desteği üç vidayla üst rafa bağlayın.","Üst panelin altına dört mil vidalayın, yan panellerin üst kenarına dört kavela takın.","Üst paneli yerine indirin. Dört kilidi takıp saat yönünde çeyrek tur çevirin."];
+  const ua = navigator.userAgent, kok = new URL('./', document.currentScript.src), SURUM = '901d35e7', ADIMLAR = ["Milleri yan panellerin iç yüzüne, bilezik panele değene kadar vidalayın.","Kavelaları yan panellerin iç yüzündeki geniş deliklere elinizle bastırın.","Sol paneli yatık bırakın; arka desteği ve iki rafı yukarıdan geçirin.","Sağ paneli üstten kapatın, arada boşluk kalmayana kadar bastırın.","Gövdeyi sırtüstü yatırın. Kilitleri oku kenara bakacak şekilde takın, saat yönünde çeyrek tur çevirin.","Ayak vidalarını alt rafa yarısına kadar sıkın, ayakları üzerlerine çevirin.","Gövdeyi kaldırıp arkasını çevirin. Arka desteği üç vidayla üst rafa bağlayın.","Üst panelin altına dört mil vidalayın, yan panellerin üst kenarına dört kavela takın.","Üst paneli yerine indirin. Dört kilidi takıp saat yönünde çeyrek tur çevirin."], BOYLAR = {"ayakkabilik":"80 × 45 × 32 cm","ayakkabilik-a4":"80 × 45 × 32 cm","kurulum":"80 × 45 × 32 cm","vazo":"30 cm, çap 18 cm","vazo-dalli":"vazo 30, dallarla 70 cm","vazo-a4":"30 cm, çap 18 cm"};
   const iphone = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
   const ar = (() => { const l = document.createElement('a').relList; return !!(l && l.supports && l.supports('ar')); })();
   // iPhone'da Chrome, Edge, Firefox ve DuckDuckGo modeli açabilir ama bunu bildirmez; başka uygulamaların iç tarayıcısı açamaz
@@ -9,7 +9,7 @@
   const chrome = /Chrome\//.test(ua) && !/; wv\)|SamsungBrowser|OPR\/|EdgA\/|Instagram|FBAN|FBAV|musical_ly/.test(ua);
   let tur = iphone ? (bilinen || (ar && !gomulu) ? 'iphone' : 'iphone-yok') : android ? 'android-bekle' : 'bilgisayar';
   const adres = d => new URL(d + '?v=' + SURUM, kok).href, temiz = () => location.href.split('#')[0];
-  const kutu = () => document.querySelector('#uyari'), urunSayfasi = () => !!document.querySelector('a.oda'), de = (siz, sen) => urunSayfasi() ? siz : sen;
+  const kutu = () => document.querySelector('#uyari'), urunSayfasi = () => document.body.classList.contains('urun'), de = (siz, sen) => urunSayfasi() ? siz : sen, kilavuzVar = () => !!document.querySelector('a.oda');
 
   function sil() { const u = kutu(); if (!u) return; u.classList.remove('dolu'); u.querySelector('p').textContent = ''; u.querySelector('button').hidden = true; }
   function uyar(yazi, dugme = true) {
@@ -17,7 +17,7 @@
     u.querySelector('p').textContent = yazi; d.textContent = 'Bağlantıyı kopyala'; d.hidden = !dugme; u.classList.add('dolu'); u.scrollIntoView({ block: 'nearest' });
   }
   function acilmadi() {
-    const kilavuz = urunSayfasi() ? ' Ürünü yukarıdaki “Adım adım kılavuzu aç” düğmesinden çevirerek görebilirsiniz.' : '';
+    const kilavuz = kilavuzVar() ? ' Ürünü yukarıdaki “Adım adım kılavuzu aç” düğmesinden çevirerek görebilirsiniz.' : '';
     if (tur === 'iphone-yok') uyar('Bu uygulamanın içinden kamera açılamıyor. Bağlantı kopyalanıp Safari’de açılınca çalışır.');
     else if (tur === 'android-yok') uyar('Bu tarayıcı kamerayla gösteremiyor. Bağlantı kopyalanıp Chrome’da açılınca çalışır.');
     else if (tur === 'android-eski') uyar('Bu telefon kamerayla gösterimi desteklemiyor.' + kilavuz, false);
@@ -26,17 +26,42 @@
   }
 
   /* ---------- iPhone ---------- */
-  function iphoneAc(ad) { const a = document.createElement('a'); a.rel = 'ar'; a.appendChild(document.createElement('img')); a.href = adres(ad + '.usdz') + '#allowsContentScaling=0'; a.click(); }
+  // Görüntüleyici Apple'ın, üstüne canlı yazı konamaz. Yalnız ekranın altına, boyu söyleyen küçük bir sayfa verilebilir (custom); adres https olmalı
+  function iphoneAc(ad) {
+    const a = document.createElement('a'), yazi = BOYLAR[ad] && kok.protocol === 'https:' ? '&custom=' + new URL('boy/' + ad + '.html', kok).href + '&customHeight=small' : '';
+    a.rel = 'ar'; a.appendChild(document.createElement('img')); a.href = adres(ad + '.usdz') + '#allowsContentScaling=0' + yazi; a.click();
+  }
 
   /* ---------- Android ---------- */
   // Dosya indikten sonra kütüphane kamera desteğini bir daha sorar, telefon hemen cevap vermeyebilir. O ana kadar kamera açılamaz
   const acilabilir = async (mv, sn) => { for (let i = 0; i < sn * 10 && !mv.canActivateAR; i++) await new Promise(r => setTimeout(r, 100)); return mv.canActivateAR; };
-  const DOSYA = { kurulum: 'adimlar' }, odalar = new Map();
+  const DOSYA = { kurulum: 'adimlar' }, odalar = new Map(), sahibi = new WeakMap();
+  const ENUZAK = 4, YAKIN = 1.5, EK = { dal: ['Dallı gör', 'Dalı çıkar'], kiyas_a4: ['A4 ile kıyasla', 'A4’ü kaldır'] };      // metre
+  // Kütüphanenin iç parçası adıyla bulunur. Sürüm kilitli; bir gün bulunamazsa sınır ve uzaklık yazısı çıkmaz, ürün yine açılır
+  const icten = (mv, ad) => { for (let n = mv; n; n = Object.getPrototypeOf(n)) { const s = Object.getOwnPropertySymbols(n).find(x => x.description === ad); if (s) return mv[s]; } };
+  function sinirla(ar) {
+    if (ar.odandaKur || typeof ar.processInput !== 'function' || !ar.goalPosition) return !!ar.odandaKur;
+    const asil = ar.processInput; let ham = null, sinir = ENUZAK; ar.odandaKur = true;
+    const goz = () => ar.presentedScene.getCamera().position, uzak = p => Math.hypot(p.x - goz().x, p.z - goz().z);
+    ar.processInput = function (kare) {                                // her karede bir kez: parmağın istediği yer hesaplanır, sonra sınıra çekilir
+      const h = this.goalPosition, surukle = this.isTranslating;
+      if (surukle && ham) h.copy(ham); else if (surukle) sinir = Math.max(ENUZAK, uzak(h));      // geri yürüyüp uzaktan dokunursa ürün üstüne atlamasın
+      asil.call(this, kare); let dayandi = false;
+      if (surukle && this.isTranslating) { ham = h.clone(); const u = uzak(h); dayandi = u > sinir + .001; if (dayandi) { const g = goz(), k = sinir / u; h.x = g.x + (h.x - g.x) * k; h.z = g.z + (h.z - g.z) * k; } } else ham = null;
+      const o = sahibi.get(this.presentedScene.element); if (o) o.kare(uzak(this.presentedScene.scenePivot.position), dayandi);
+    };
+    ar.yanima = () => {                                                // bakılan yöne, 1,5 metreye. Telefon dümdüz aşağı bakıyorsa ekranın üst yönü alınır
+      const s = ar.presentedScene, e = s.getCamera().matrixWorld.elements, g = goz(); let x = -e[8], z = -e[10]; if (Math.hypot(x, z) < .3) { x = e[4]; z = e[6]; } const b = Math.hypot(x, z) || 1, m = Math.max(YAKIN, s.boundingSphere.radius + .8);
+      ar.goalPosition.x = g.x + x / b * m; ar.goalPosition.z = g.z + z / b * m;
+    };
+    return true;
+  }
   function odaKur(ad, baslik) {
     const mv = document.createElement('model-viewer'), adimli = ad === 'kurulum', o = { mv, durum: 'bekle' };
-    mv.innerHTML = `<button slot="exit-webxr-ar-button" class="ar-kapat">Kapat</button><div class="ar-ust"><b></b><p></p></div>` + (adimli ? `<div class="ar-alt"><small></small><p></p><div><button data-git="-1">Geri</button><button data-git="0">Tekrar</button><button data-git="1" class="ar-ileri">İleri</button></div></div>` : '');
-    const ust = mv.querySelector('.ar-ust'), alt = mv.querySelector('.ar-alt'), ipucu = y => { ust.querySelector('p').textContent = y; ust.hidden = !y; }; ust.querySelector('b').textContent = adimli ? '' : baslik;
-    const son = ADIMLAR.length + 1; let adim = 0, yerde = false, sayac;
+    mv.innerHTML = `<button slot="exit-webxr-ar-button" class="ar-kapat">Kapat</button><div class="ar-ust"><b></b><small>Boy kilitli</small><p></p></div>` + (adimli ? `<div class="ar-alt"><small></small><p></p><div><button data-git="-1">Geri</button><button data-git="0">Tekrar</button><button data-git="1" class="ar-ileri">İleri</button></div></div>` : `<div class="ar-alt ar-arac" hidden><div></div></div>`);
+    const ust = mv.querySelector('.ar-ust'), alt = mv.querySelector('.ar-alt'), ipucu = y => { const p = ust.querySelector('p'); if (p.textContent !== y) p.textContent = y; p.hidden = !y; }; ust.querySelector('b').textContent = adimli ? '' : baslik;
+    const son = ADIMLAR.length + 1; let adim = 0, yerde = false, sayac, son200 = 0, dayaniyor = false, genelIpucu = '';
+    const KUCUK = 'En çok 4 metreye gider. Uzaklaştıkça küçük görünür, boyu değişmez.';
     async function goster(n) {
       adim = Math.min(son, Math.max(1, n)); alt.hidden = false;
       alt.querySelector('small').textContent = adim < son ? `Adım ${adim} / ${ADIMLAR.length}` : 'Bitti'; alt.querySelector('p').textContent = adim < son ? ADIMLAR[adim - 1] : 'Ürün odada böyle durur.';
@@ -44,26 +69,38 @@
       // Önce durdur: oynarken ad değişirse kütüphane iki adımı karıştırıyor, parçalar arada kalıyor
       const klip = adim < son ? 'adim-' + adim : 'bitis'; mv.pause(); if (mv.animationName === klip) mv.currentTime = 0; else { mv.animationName = klip; await mv.updateComplete; } mv.play({ repetitions: 1 });
     }
-    if (alt) { alt.hidden = true; alt.addEventListener('click', e => { const d = e.target.closest('[data-git]'); if (d) goster(adim + +d.dataset.git); }); }
+    // Kameradan ürünün ortasına, yerde ölçülen uzaklık; saniyede en çok 5 kez yazılır
+    o.kare = (uzak, dayandi) => {
+      if (!yerde) return; const s = performance.now(); if (dayandi !== dayaniyor) { dayaniyor = dayandi; if (dayandi) ipucu(KUCUK); } if (s - son200 < 200) return; son200 = s;
+      const y = `Boy kilitli · ${uzak.toFixed(1).replace('.', ',')} m uzakta`, k = ust.querySelector('small'); if (k.textContent !== y) k.textContent = y;
+    };
+    const ekler = {}, ekAc = (ad, acik) => { const e = ekler[ad]; e.acik = acik; e.dugum.position.set(...(acik ? e.dugum.userData.yer : e.kapali)); e.dugum.scale.setScalar(acik ? 1 : e.olcek); e.dugme.textContent = EK[ad][+acik]; e.dugme.setAttribute('aria-pressed', acik); };
+    function araclar() {                                               // ürün inince: iç parçalar bulunduysa düğmeler kurulur
+      const r = icten(mv, 'renderer'), sahne = icten(mv, 'scene'); sahibi.set(mv, o); try { o.sinirli = !!(r && r.arRenderer && sinirla(r.arRenderer)); } catch { o.sinirli = false; }
+      if (adimli) return; const yer = alt.querySelector('div'), dugme = (yazi, is) => { const d = document.createElement('button'); d.textContent = yazi; d.addEventListener('click', is); yer.append(d); return d; };
+      if (o.sinirli) dugme('Yanıma getir', () => { r.arRenderer.yanima(); ipucu(genelIpucu); }).dataset.is = 'yanima';
+      if (sahne) for (const ad of Object.keys(EK)) { let dugum; sahne.traverse(n => { if (n.name === ad && n.userData.yer) dugum = n; }); if (dugum) { ekler[ad] = { dugum, kapali: dugum.position.toArray(), olcek: dugum.scale.x }; ekler[ad].dugme = dugme('', () => ekAc(ad, !ekler[ad].acik)); ekler[ad].dugme.dataset.is = ad; ekAc(ad, false); } }
+    }
+    alt.hidden = true; if (adimli) alt.addEventListener('click', e => { const d = e.target.closest('[data-git]'); if (d) goster(adim + +d.dataset.git); });
     for (const [k, v] of Object.entries({ src: adres((DOSYA[ad] || ad) + '.glb'), alt: baslik, ar: '', 'ar-modes': 'webxr', 'ar-scale': 'fixed', 'ar-placement': 'floor', 'xr-environment': '', loading: 'eager', 'shadow-intensity': '1', 'shadow-softness': ad === 'serit' ? '0' : '1', 'animation-crossfade-duration': '0', 'interaction-prompt': 'none' })) mv.setAttribute(k, v);
     // Şeritte yumuşak gölge yok: ucun nerede bittiğini örtüyordu
     mv.inert = true;                                                 // kamera kapalıyken ne görünür ne seçilir
-    mv.addEventListener('load', async () => { await acilabilir(mv, 15); o.durum = 'hazir'; yazilar(); sirada(); }); mv.addEventListener('error', () => { if (o.durum === 'bekle') { o.durum = 'hata'; yazilar(); sirada(); } });
+    mv.addEventListener('load', async () => { await acilabilir(mv, 15); araclar(); o.durum = 'hazir'; yazilar(); sirada(); }); mv.addEventListener('error', () => { if (o.durum === 'bekle') { o.durum = 'hata'; yazilar(); sirada(); } });
     mv.addEventListener('ar-status', e => {
       const d = e.detail.status; clearTimeout(sayac);
       if (d === 'session-started') {
-        mv.inert = false; yerde = false; if (alt) { alt.hidden = true; mv.pause(); if (adim) { mv.animationName = 'bitis'; mv.updateComplete.then(() => { mv.currentTime = mv.duration; }); } }
+        mv.inert = false; yerde = false; dayaniyor = false; alt.hidden = true; ust.querySelector('small').textContent = 'Boy kilitli'; if (adimli) { mv.pause(); if (adim) { mv.animationName = 'bitis'; mv.updateComplete.then(() => { mv.currentTime = mv.duration; }); } }
         ipucu(de('Telefonu yere doğru tutun, yavaşça gezdirin.', 'Telefonu yere doğru tut, yavaşça gezdir.'));
         sayac = setTimeout(() => { if (!yerde) ipucu(de('Zemin bulunamadı. Işığı açın ya da deseni olan bir zemini deneyin.', 'Zemin bulunamadı. Işığı aç ya da deseni olan bir zemini dene.')); }, 12000);
       } else if (d === 'object-placed') {
         if (yerde) return; yerde = true;
-        if (adimli) { ipucu(''); goster(1); } else ipucu(de('Kaydırmak için bir parmağınızı, çevirmek için iki parmağınızı kullanın.', 'Kaydırmak için bir parmağını, çevirmek için iki parmağını kullan.'));
+        genelIpucu = adimli ? '' : de('Kaydırmak için bir parmağınızı, çevirmek için iki parmağınızı kullanın.', 'Kaydırmak için bir parmağını, çevirmek için iki parmağını kullan.'); ipucu(genelIpucu); if (adimli) goster(1); else alt.hidden = !alt.querySelector('button');
       } else if (d === 'not-presenting') mv.inert = true;
       else if (d === 'failed') { o.red = true; mv.inert = true; acilmadi(); }
     });
     document.body.appendChild(mv); return o;
   }
-  const dugmeler = () => [...document.querySelectorAll('[data-model]')];
+  const dugmeler = () => [...document.querySelectorAll('[data-model]:not([data-iphone])')];
   function sirada() { for (const d of dugmeler()) { const ad = d.dataset.model, o = odalar.get(ad); if (!o) { odalar.set(ad, odaKur(ad, d.dataset.baslik)); return; } if (o.durum === 'bekle') return; } }      // teker teker iner: ilk düğme bekletilmesin
   function yazilar() {
     for (const d of dugmeler()) {

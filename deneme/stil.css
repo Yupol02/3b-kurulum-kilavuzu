@@ -30,6 +30,9 @@ model-viewer{position:fixed;left:-999px;top:0;width:2px;height:2px}
 .ar-kapat,.ar-alt button{min-height:46px;border:0;border-radius:12px;padding:0 18px;font-weight:650;font-size:17px;cursor:pointer}
 .ar-kapat{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(20,30,37,.82);color:#fff}
 .ar-ust{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:120px;background:rgba(20,30,37,.82);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.35}
+.ar-ust b,.ar-ust small{display:block}
+.ar-ust small{font-size:15px;font-variant-numeric:tabular-nums}
+.ar-ust p{margin-top:4px;color:#dbe4e8}
 .ar-alt{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--kagit);color:var(--murekkep);border-radius:16px;padding:12px 14px;max-width:560px;margin:0 auto}
 .ar-alt small{font-size:14px;color:var(--soluk)}
 .ar-alt p{font-size:17px;line-height:1.35;margin:2px 0 12px}
@@ -37,6 +40,18 @@ model-viewer{position:fixed;left:-999px;top:0;width:2px;height:2px}
 .ar-alt button{background:#e9e4da;color:var(--murekkep);padding:0 8px}
 .ar-alt .ar-ileri{background:var(--vurgu);color:#fff}
 .ar-alt button:disabled{opacity:.45}
+.ar-arac{padding:10px}
+.ar-arac div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.ar-arac button{font-size:16px;line-height:1.2;min-height:50px}
+.ar-arac button[aria-pressed=true]{background:var(--vurgu);color:#fff}
+
+/* iPhone'da ek parça ayrı dosyadır, ayrı düğmeyle açılır; Android'de kameranın içinde açılıp kapanır */
+[data-iphone]{display:none}
+[data-tur=iphone] [data-iphone]{display:block}
+.ekler{display:none;gap:8px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+[data-tur=iphone] .ekler{display:grid}
+.ekler button{min-height:46px;border-radius:12px;border:1px solid var(--cizgi);background:#fff;font-weight:600;font-size:16px;cursor:pointer;touch-action:manipulation}
+.ekler button:active{background:#f0ebe3}
 
 /* Ürün sayfası */
 h1 small{display:block;font-size:15px;font-weight:400;color:var(--soluk);margin-top:4px}
@@ -44,6 +59,8 @@ h1 small{display:block;font-size:15px;font-weight:400;color:var(--soluk);margin-
 .urun .resim{background:var(--zemin);line-height:0}
 .urun .resim img{width:100%;height:46vh;max-height:520px;min-height:240px;object-fit:cover;object-position:50% 62%}
 .urun main{padding:18px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;max-width:620px;width:100%;margin:0 auto}
+.urun .resim.orta{background:#cfc3b3}
+.urun .resim.orta img{object-position:50% 54%}
 .olcu{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
 .olcu small{display:block;font-size:15px;font-weight:400;color:var(--soluk)}
 .dugmeler{display:grid;gap:10px}
