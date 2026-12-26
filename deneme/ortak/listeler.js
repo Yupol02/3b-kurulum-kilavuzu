@@ -1,25 +1,16 @@
 // Sipariş, Salonum ve proje. Adreste # varsa gelen liste gösterilir, yoksa kendi listeniz düzenlenir.
-import { oku, salonOku, yaz } from './depo.js?v=36bb0107';
-import { bosListe, listeOku, listeYaz, ODALAR, SINIR, urunCikar, urunEkle, urunSayisi } from './liste.js?v=36bb0107';
+import { oku, salonOku, yaz } from './depo.js?v=a557af4c';
+import { el } from './el.js?v=a557af4c';
+import { bosListe, listeOku, listeYaz, ODALAR, SINIR, urunCikar, urunEkle, urunSayisi } from './liste.js?v=a557af4c';
 
 const { sayfa, kok, magaza } = document.body.dataset;
 const TIP = { siparis: 'siparis', salonum: 'liste', proje: 'proje' }[sayfa];
 const magazaKoku = new URL(kok, location.href);
 const yer = yol => new URL(yol, magazaKoku).href;
 const govde = document.querySelector('#liste');
-const { urunler, gruplar, magaza: magazaBilgi } = await fetch(yer('urunler.json?v=36bb0107')).then(r => r.json());
+const { urunler, gruplar, magaza: magazaBilgi } = await fetch(yer('urunler.json?v=a557af4c')).then(r => r.json());
 
 /* ---------- Küçük yardımcılar ---------- */
-function el(etiket, ozellik = {}, ...cocuklar) {
-  const e = document.createElement(etiket);
-  for (const [k, v] of Object.entries(ozellik)) {
-    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (v === true) e.setAttribute(k, '');
-    else if (v !== false && v != null) e.setAttribute(k, v);
-  }
-  e.append(...cocuklar.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
-  return e;
-}
 const urunAdresi = (kod, olcu, ek = '') => {
   const parca = [olcu ? `olcu-${olcu + 1}` : '', ek].filter(Boolean).join('-');
   return yer(`${kod}/`) + (parca ? '#' + parca : '');
@@ -31,7 +22,7 @@ const olcuYazisi = (u, i) => {
   return bolunmez(u.olculer.length > 1 ? `${ad}: ${yazi[0].toLocaleLowerCase('tr')}${yazi.slice(1)}` : yazi);
 };
 const taninan = u => urunler[u.kod] && urunler[u.kod].olculer[u.olcu];
-const resim = u => el('img', { src: yer(u.resim + '?v=36bb0107'), width: 1000, height: 1000, alt: '', loading: 'lazy' });
+const resim = u => el('img', { src: yer(u.resim + '?v=a557af4c'), width: 1000, height: 1000, alt: '', loading: 'lazy' });
 
 /* ---------- Satırlar ---------- */
 function gorunenSatir({ kod, olcu, adet }) {
@@ -81,7 +72,7 @@ function secici(liste, oda, degisti) {
 /* ---------- Bağlantı: gönder, kopyala, karekod, yazdır ---------- */
 let karekodYukle;
 const karekodcu = () => karekodYukle ??= new Promise((tamam, ret) => {
-  const b = el('script', { src: new URL('./qrcode.min.js?v=36bb0107', import.meta.url).href });
+  const b = el('script', { src: new URL('./qrcode.min.js?v=a557af4c', import.meta.url).href });
   b.onload = () => tamam(window.QRCode);
   b.onerror = () => ret(new Error('karekod inmedi'));
   document.head.append(b);

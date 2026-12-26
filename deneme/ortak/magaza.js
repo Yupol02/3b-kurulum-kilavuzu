@@ -1,6 +1,6 @@
 // Mağaza sayfalarının girişi. Hangi sayfada olduğumuzu gövdedeki data-sayfa söyler.
-import { salonOku } from './depo.js?v=36bb0107';
-import { urunSayisi } from './liste.js?v=36bb0107';
+import { salonOku } from './depo.js?v=a557af4c';
+import { urunSayisi } from './liste.js?v=a557af4c';
 
 const { sayfa } = document.body.dataset;
 
@@ -17,4 +17,4 @@ addEventListener('storage', salonSayisi);
 addEventListener('pageshow', salonSayisi);              // geri tuşuyla dönünce sayı eski kalmasın
 addEventListener('kurbak-salon', salonSayisi);
 
-if (sayfa !== 'vitrin' && sayfa !== 'urun') import('./listeler.js?v=36bb0107');
+if (sayfa !== 'vitrin' && sayfa !== 'urun') import('./listeler.js?v=a557af4c');

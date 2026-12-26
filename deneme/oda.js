@@ -1,14 +1,14 @@
 // Ürünü odada gerçek boyunda gösterir. iPhone'da Apple'ın görüntüleyicisi, Android'de sayfanın kendi kamerası (WebXR) açılır.
 // Google'ın hazır görüntüleyicisi (Scene Viewer) kullanılmaz: 26 Ekim 2026'dan beri kapalı. Boy iki yolda da kilitlidir.
 (() => {
-  const ua = navigator.userAgent, kok = new URL('./', document.currentScript.src), SURUM = '36bb0107', ADIMLAR = ["Milleri yan panellerin iç yüzüne, bilezik panele değene kadar vidalayın.","Kavelaları yan panellerin iç yüzündeki geniş deliklere elinizle bastırın.","Sol paneli yatık bırakın; arka desteği ve iki rafı yukarıdan geçirin.","Sağ paneli üstten kapatın, arada boşluk kalmayana kadar bastırın.","Gövdeyi sırtüstü yatırın. Kilitleri oku kenara bakacak şekilde takın, saat yönünde çeyrek tur çevirin.","Ayak vidalarını alt rafa yarısına kadar sıkın, ayakları üzerlerine çevirin.","Gövdeyi kaldırıp arkasını çevirin. Arka desteği üç vidayla üst rafa bağlayın.","Üst panelin altına dört mil vidalayın, yan panellerin üst kenarına dört kavela takın.","Üst paneli yerine indirin. Dört kilidi takıp saat yönünde çeyrek tur çevirin."], BOYLAR = {"ayakkabilik":"80 × 45 × 32 cm","ayakkabilik-a4":"80 × 45 × 32 cm","kurulum":"80 × 45 × 32 cm","vazo":"30 cm, çap 18 cm","vazo-dalli":"vazo 30, dallarla 70 cm","vazo-a4":"30 cm, çap 18 cm"};
+  const ua = navigator.userAgent, kok = new URL('./', document.currentScript.src), SURUM = 'a557af4c', ADIMLAR = ["Milleri yan panellerin iç yüzüne, bilezik panele değene kadar vidalayın.","Kavelaları yan panellerin iç yüzündeki geniş deliklere elinizle bastırın.","Sol paneli yatık bırakın; arka desteği ve iki rafı yukarıdan geçirin.","Sağ paneli üstten kapatın, arada boşluk kalmayana kadar bastırın.","Gövdeyi sırtüstü yatırın. Kilitleri oku kenara bakacak şekilde takın, saat yönünde çeyrek tur çevirin.","Ayak vidalarını alt rafa yarısına kadar sıkın, ayakları üzerlerine çevirin.","Gövdeyi kaldırıp arkasını çevirin. Arka desteği üç vidayla üst rafa bağlayın.","Üst panelin altına dört mil vidalayın, yan panellerin üst kenarına dört kavela takın.","Üst paneli yerine indirin. Dört kilidi takıp saat yönünde çeyrek tur çevirin."], BOYLAR = {"ayakkabilik":"80 × 45 × 32 cm","ayakkabilik-a4":"80 × 45 × 32 cm","kurulum":"80 × 45 × 32 cm","vazo":"30 cm, çap 18 cm","vazo-dalli":"vazo 30, dallarla 70 cm","vazo-a4":"30 cm, çap 18 cm"};
   const iphone = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
   const ar = (() => { const l = document.createElement('a').relList; return !!(l && l.supports && l.supports('ar')); })();
   // iPhone'da Chrome, Edge, Firefox ve DuckDuckGo modeli açabilir ama bunu bildirmez; başka uygulamaların iç tarayıcısı açamaz
   const bilinen = /CriOS\/|EdgiOS\/|FxiOS\/|DuckDuckGo\/|Ddg\//.test(ua), gomulu = !!(window.webkit && window.webkit.messageHandlers);
   const chrome = /Chrome\//.test(ua) && !/; wv\)|SamsungBrowser|OPR\/|EdgA\/|Instagram|FBAN|FBAV|musical_ly/.test(ua);
   let tur = iphone ? (bilinen || (ar && !gomulu) ? 'iphone' : 'iphone-yok') : android ? 'android-bekle' : 'bilgisayar';
-  const adres = d => new URL(d + '?v=' + SURUM, kok).href, temiz = () => location.href.split('#')[0];
+  const adres = d => d.startsWith('blob:') ? d : new URL(d + '?v=' + SURUM, kok).href, temiz = () => location.href.split('#')[0];
   // Ürün sayfaları kendi ürününü tanitir: ad → {glb, usdz, yazi, adimlar, bitis}. Tanıtılmayan ad, bu klasördeki eski deneme dosyasıdır
   const TANIM = new Map(), ESKI = { kurulum: 'adimlar' };
   const tanim = ad => TANIM.get(ad) || { glb: (ESKI[ad] || ad) + '.glb', usdz: ad + '.usdz', yazi: BOYLAR[ad] ? 'boy/' + ad + '.html' : '', adimlar: ad === 'kurulum' ? ADIMLAR : null };
@@ -33,7 +33,7 @@
   // Görüntüleyici Apple'ın, üstüne canlı yazı konamaz. Yalnız ekranın altına, boyu söyleyen küçük bir sayfa verilebilir (custom); adres https olmalı
   function iphoneAc(ad) {
     const a = document.createElement('a'), t = tanim(ad), yazi = t.yazi && kok.protocol === 'https:' ? '&custom=' + new URL(t.yazi, kok).href + '&customHeight=small' : '';
-    a.rel = 'ar'; a.appendChild(document.createElement('img')); a.href = adres(t.usdz) + '#allowsContentScaling=0' + yazi; a.click();
+    a.rel = 'ar'; if (t.usdz.startsWith('blob:')) a.download = 'urun.usdz'; a.appendChild(document.createElement('img')); a.href = adres(t.usdz) + '#allowsContentScaling=0' + yazi; a.click();
   }
 
   /* ---------- Android ---------- */
