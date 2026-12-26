@@ -25,26 +25,6 @@ button,input,select{font:inherit;color:inherit}
 
 .oda.bekle{opacity:.72;cursor:progress}
 
-/* Android: kamera açıkken görüntünün üstünde duranlar */
-model-viewer{position:fixed;left:-999px;top:0;width:2px;height:2px}
-.ar-kapat,.ar-alt button{min-height:46px;border:0;border-radius:12px;padding:0 18px;font-weight:650;font-size:17px;cursor:pointer}
-.ar-kapat{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(20,30,37,.82);color:#fff}
-.ar-ust{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;right:120px;background:rgba(20,30,37,.82);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.35}
-.ar-ust b,.ar-ust small{display:block}
-.ar-ust small{font-size:15px;font-variant-numeric:tabular-nums}
-.ar-ust p{margin-top:4px;color:#dbe4e8}
-.ar-alt{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:var(--kagit);color:var(--murekkep);border-radius:16px;padding:12px 14px;max-width:560px;margin:0 auto}
-.ar-alt small{font-size:14px;color:var(--soluk)}
-.ar-alt p{font-size:17px;line-height:1.35;margin:2px 0 12px}
-.ar-alt div{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
-.ar-alt button{background:#e9e4da;color:var(--murekkep);padding:0 8px}
-.ar-alt .ar-ileri{background:var(--vurgu);color:#fff}
-.ar-alt button:disabled{opacity:.45}
-.ar-arac{padding:10px}
-.ar-arac div{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.ar-arac button{font-size:16px;line-height:1.2;min-height:50px}
-.ar-arac button[aria-pressed=true]{background:var(--vurgu);color:#fff}
-
 /* iPhone'da ek parça ayrı dosyadır, ayrı düğmeyle açılır; Android'de kameranın içinde açılıp kapanır */
 [data-iphone]{display:none}
 [data-tur=iphone] [data-iphone]{display:block}

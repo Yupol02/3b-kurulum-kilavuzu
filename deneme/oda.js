@@ -1,7 +1,7 @@
 // Ürünü odada gerçek boyunda gösterir. iPhone'da Apple'ın görüntüleyicisi, Android'de sayfanın kendi kamerası (WebXR) açılır.
 // Google'ın hazır görüntüleyicisi (Scene Viewer) kullanılmaz: 26 Ekim 2026'dan beri kapalı. Boy iki yolda da kilitlidir.
 (() => {
-  const ua = navigator.userAgent, kok = new URL('./', document.currentScript.src), SURUM = '901d35e7', ADIMLAR = ["Milleri yan panellerin iç yüzüne, bilezik panele değene kadar vidalayın.","Kavelaları yan panellerin iç yüzündeki geniş deliklere elinizle bastırın.","Sol paneli yatık bırakın; arka desteği ve iki rafı yukarıdan geçirin.","Sağ paneli üstten kapatın, arada boşluk kalmayana kadar bastırın.","Gövdeyi sırtüstü yatırın. Kilitleri oku kenara bakacak şekilde takın, saat yönünde çeyrek tur çevirin.","Ayak vidalarını alt rafa yarısına kadar sıkın, ayakları üzerlerine çevirin.","Gövdeyi kaldırıp arkasını çevirin. Arka desteği üç vidayla üst rafa bağlayın.","Üst panelin altına dört mil vidalayın, yan panellerin üst kenarına dört kavela takın.","Üst paneli yerine indirin. Dört kilidi takıp saat yönünde çeyrek tur çevirin."], BOYLAR = {"ayakkabilik":"80 × 45 × 32 cm","ayakkabilik-a4":"80 × 45 × 32 cm","kurulum":"80 × 45 × 32 cm","vazo":"30 cm, çap 18 cm","vazo-dalli":"vazo 30, dallarla 70 cm","vazo-a4":"30 cm, çap 18 cm"};
+  const ua = navigator.userAgent, kok = new URL('./', document.currentScript.src), SURUM = '36bb0107', ADIMLAR = ["Milleri yan panellerin iç yüzüne, bilezik panele değene kadar vidalayın.","Kavelaları yan panellerin iç yüzündeki geniş deliklere elinizle bastırın.","Sol paneli yatık bırakın; arka desteği ve iki rafı yukarıdan geçirin.","Sağ paneli üstten kapatın, arada boşluk kalmayana kadar bastırın.","Gövdeyi sırtüstü yatırın. Kilitleri oku kenara bakacak şekilde takın, saat yönünde çeyrek tur çevirin.","Ayak vidalarını alt rafa yarısına kadar sıkın, ayakları üzerlerine çevirin.","Gövdeyi kaldırıp arkasını çevirin. Arka desteği üç vidayla üst rafa bağlayın.","Üst panelin altına dört mil vidalayın, yan panellerin üst kenarına dört kavela takın.","Üst paneli yerine indirin. Dört kilidi takıp saat yönünde çeyrek tur çevirin."], BOYLAR = {"ayakkabilik":"80 × 45 × 32 cm","ayakkabilik-a4":"80 × 45 × 32 cm","kurulum":"80 × 45 × 32 cm","vazo":"30 cm, çap 18 cm","vazo-dalli":"vazo 30, dallarla 70 cm","vazo-a4":"30 cm, çap 18 cm"};
   const iphone = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
   const ar = (() => { const l = document.createElement('a').relList; return !!(l && l.supports && l.supports('ar')); })();
   // iPhone'da Chrome, Edge, Firefox ve DuckDuckGo modeli açabilir ama bunu bildirmez; başka uygulamaların iç tarayıcısı açamaz
@@ -9,6 +9,10 @@
   const chrome = /Chrome\//.test(ua) && !/; wv\)|SamsungBrowser|OPR\/|EdgA\/|Instagram|FBAN|FBAV|musical_ly/.test(ua);
   let tur = iphone ? (bilinen || (ar && !gomulu) ? 'iphone' : 'iphone-yok') : android ? 'android-bekle' : 'bilgisayar';
   const adres = d => new URL(d + '?v=' + SURUM, kok).href, temiz = () => location.href.split('#')[0];
+  // Ürün sayfaları kendi ürününü tanitir: ad → {glb, usdz, yazi, adimlar, bitis}. Tanıtılmayan ad, bu klasördeki eski deneme dosyasıdır
+  const TANIM = new Map(), ESKI = { kurulum: 'adimlar' };
+  const tanim = ad => TANIM.get(ad) || { glb: (ESKI[ad] || ad) + '.glb', usdz: ad + '.usdz', yazi: BOYLAR[ad] ? 'boy/' + ad + '.html' : '', adimlar: ad === 'kurulum' ? ADIMLAR : null };
+  const bekleyen = ad => !!document.body.dataset.sayfa && !TANIM.has(ad);      // mağaza sayfası ürünü daha tanıtmadı
   const kutu = () => document.querySelector('#uyari'), urunSayfasi = () => document.body.classList.contains('urun'), de = (siz, sen) => urunSayfasi() ? siz : sen, kilavuzVar = () => !!document.querySelector('a.oda');
 
   function sil() { const u = kutu(); if (!u) return; u.classList.remove('dolu'); u.querySelector('p').textContent = ''; u.querySelector('button').hidden = true; }
@@ -17,7 +21,7 @@
     u.querySelector('p').textContent = yazi; d.textContent = 'Bağlantıyı kopyala'; d.hidden = !dugme; u.classList.add('dolu'); u.scrollIntoView({ block: 'nearest' });
   }
   function acilmadi() {
-    const kilavuz = kilavuzVar() ? ' Ürünü yukarıdaki “Adım adım kılavuzu aç” düğmesinden çevirerek görebilirsiniz.' : '';
+    const kilavuz = document.body.dataset.yedek ? ' ' + document.body.dataset.yedek : kilavuzVar() ? ' Ürünü yukarıdaki “Adım adım kılavuzu aç” düğmesinden çevirerek görebilirsiniz.' : '';
     if (tur === 'iphone-yok') uyar('Bu uygulamanın içinden kamera açılamıyor. Bağlantı kopyalanıp Safari’de açılınca çalışır.');
     else if (tur === 'android-yok') uyar('Bu tarayıcı kamerayla gösteremiyor. Bağlantı kopyalanıp Chrome’da açılınca çalışır.');
     else if (tur === 'android-eski') uyar('Bu telefon kamerayla gösterimi desteklemiyor.' + kilavuz, false);
@@ -28,14 +32,14 @@
   /* ---------- iPhone ---------- */
   // Görüntüleyici Apple'ın, üstüne canlı yazı konamaz. Yalnız ekranın altına, boyu söyleyen küçük bir sayfa verilebilir (custom); adres https olmalı
   function iphoneAc(ad) {
-    const a = document.createElement('a'), yazi = BOYLAR[ad] && kok.protocol === 'https:' ? '&custom=' + new URL('boy/' + ad + '.html', kok).href + '&customHeight=small' : '';
-    a.rel = 'ar'; a.appendChild(document.createElement('img')); a.href = adres(ad + '.usdz') + '#allowsContentScaling=0' + yazi; a.click();
+    const a = document.createElement('a'), t = tanim(ad), yazi = t.yazi && kok.protocol === 'https:' ? '&custom=' + new URL(t.yazi, kok).href + '&customHeight=small' : '';
+    a.rel = 'ar'; a.appendChild(document.createElement('img')); a.href = adres(t.usdz) + '#allowsContentScaling=0' + yazi; a.click();
   }
 
   /* ---------- Android ---------- */
   // Dosya indikten sonra kütüphane kamera desteğini bir daha sorar, telefon hemen cevap vermeyebilir. O ana kadar kamera açılamaz
   const acilabilir = async (mv, sn) => { for (let i = 0; i < sn * 10 && !mv.canActivateAR; i++) await new Promise(r => setTimeout(r, 100)); return mv.canActivateAR; };
-  const DOSYA = { kurulum: 'adimlar' }, odalar = new Map(), sahibi = new WeakMap();
+  const odalar = new Map(), sahibi = new WeakMap();
   const ENUZAK = 4, YAKIN = 1.5, EK = { dal: ['Dallı gör', 'Dalı çıkar'], kiyas_a4: ['A4 ile kıyasla', 'A4’ü kaldır'] };      // metre
   // Kütüphanenin iç parçası adıyla bulunur. Sürüm kilitli; bir gün bulunamazsa sınır ve uzaklık yazısı çıkmaz, ürün yine açılır
   const icten = (mv, ad) => { for (let n = mv; n; n = Object.getPrototypeOf(n)) { const s = Object.getOwnPropertySymbols(n).find(x => x.description === ad); if (s) return mv[s]; } };
@@ -56,18 +60,19 @@
     };
     return true;
   }
+  // Önce durdur: oynarken ad değişirse kütüphane iki adımı karıştırıyor, parçalar arada kalıyor
+  async function oynat(mv, klip) { mv.pause(); if (mv.animationName === klip) mv.currentTime = 0; else { mv.animationName = klip; await mv.updateComplete; } mv.play({ repetitions: 1 }); }
   function odaKur(ad, baslik) {
-    const mv = document.createElement('model-viewer'), adimli = ad === 'kurulum', o = { mv, durum: 'bekle' };
+    const mv = document.createElement('model-viewer'), t = tanim(ad), cumleler = t.adimlar || [], adimli = cumleler.length > 0, o = { mv, durum: 'bekle' };
     mv.innerHTML = `<button slot="exit-webxr-ar-button" class="ar-kapat">Kapat</button><div class="ar-ust"><b></b><small>Boy kilitli</small><p></p></div>` + (adimli ? `<div class="ar-alt"><small></small><p></p><div><button data-git="-1">Geri</button><button data-git="0">Tekrar</button><button data-git="1" class="ar-ileri">İleri</button></div></div>` : `<div class="ar-alt ar-arac" hidden><div></div></div>`);
     const ust = mv.querySelector('.ar-ust'), alt = mv.querySelector('.ar-alt'), ipucu = y => { const p = ust.querySelector('p'); if (p.textContent !== y) p.textContent = y; p.hidden = !y; }; ust.querySelector('b').textContent = adimli ? '' : baslik;
-    const son = ADIMLAR.length + 1; let adim = 0, yerde = false, sayac, son200 = 0, dayaniyor = false, genelIpucu = '';
+    const son = cumleler.length + 1; let adim = 0, yerde = false, sayac, son200 = 0, dayaniyor = false, genelIpucu = '';
     const KUCUK = 'En çok 4 metreye gider. Uzaklaştıkça küçük görünür, boyu değişmez.';
     async function goster(n) {
       adim = Math.min(son, Math.max(1, n)); alt.hidden = false;
-      alt.querySelector('small').textContent = adim < son ? `Adım ${adim} / ${ADIMLAR.length}` : 'Bitti'; alt.querySelector('p').textContent = adim < son ? ADIMLAR[adim - 1] : 'Ürün odada böyle durur.';
+      alt.querySelector('small').textContent = adim < son ? `Adım ${adim} / ${cumleler.length}` : 'Bitti'; alt.querySelector('p').textContent = adim < son ? cumleler[adim - 1] : t.bitis || 'Ürün odada böyle durur.';
       alt.querySelector('[data-git="-1"]').disabled = adim === 1; alt.querySelector('[data-git="1"]').disabled = adim === son;
-      // Önce durdur: oynarken ad değişirse kütüphane iki adımı karıştırıyor, parçalar arada kalıyor
-      const klip = adim < son ? 'adim-' + adim : 'bitis'; mv.pause(); if (mv.animationName === klip) mv.currentTime = 0; else { mv.animationName = klip; await mv.updateComplete; } mv.play({ repetitions: 1 });
+      await oynat(mv, adim < son ? 'adim-' + adim : 'bitis');
     }
     // Kameradan ürünün ortasına, yerde ölçülen uzaklık; saniyede en çok 5 kez yazılır
     o.kare = (uzak, dayandi) => {
@@ -82,7 +87,7 @@
       if (sahne) for (const ad of Object.keys(EK)) { let dugum; sahne.traverse(n => { if (n.name === ad && n.userData.yer) dugum = n; }); if (dugum) { ekler[ad] = { dugum, kapali: dugum.position.toArray(), olcek: dugum.scale.x }; ekler[ad].dugme = dugme('', () => ekAc(ad, !ekler[ad].acik)); ekler[ad].dugme.dataset.is = ad; ekAc(ad, false); } }
     }
     alt.hidden = true; if (adimli) alt.addEventListener('click', e => { const d = e.target.closest('[data-git]'); if (d) goster(adim + +d.dataset.git); });
-    for (const [k, v] of Object.entries({ src: adres((DOSYA[ad] || ad) + '.glb'), alt: baslik, ar: '', 'ar-modes': 'webxr', 'ar-scale': 'fixed', 'ar-placement': 'floor', 'xr-environment': '', loading: 'eager', 'shadow-intensity': '1', 'shadow-softness': ad === 'serit' ? '0' : '1', 'animation-crossfade-duration': '0', 'interaction-prompt': 'none' })) mv.setAttribute(k, v);
+    for (const [k, v] of Object.entries({ src: adres(t.glb), alt: baslik, ar: '', 'ar-modes': 'webxr', 'ar-scale': 'fixed', 'ar-placement': 'floor', 'xr-environment': '', loading: 'eager', 'shadow-intensity': '1', 'shadow-softness': ad === 'serit' ? '0' : '1', 'animation-crossfade-duration': '0', 'interaction-prompt': 'none' })) mv.setAttribute(k, v);
     // Şeritte yumuşak gölge yok: ucun nerede bittiğini örtüyordu
     mv.inert = true;                                                 // kamera kapalıyken ne görünür ne seçilir
     mv.addEventListener('load', async () => { await acilabilir(mv, 15); araclar(); o.durum = 'hazir'; yazilar(); sirada(); }); mv.addEventListener('error', () => { if (o.durum === 'bekle') { o.durum = 'hata'; yazilar(); sirada(); } });
@@ -100,8 +105,8 @@
     });
     document.body.appendChild(mv); return o;
   }
-  const dugmeler = () => [...document.querySelectorAll('[data-model]:not([data-iphone])')];
-  function sirada() { for (const d of dugmeler()) { const ad = d.dataset.model, o = odalar.get(ad); if (!o) { odalar.set(ad, odaKur(ad, d.dataset.baslik)); return; } if (o.durum === 'bekle') return; } }      // teker teker iner: ilk düğme bekletilmesin
+  const dugmeler = () => [...document.querySelectorAll('[data-model]:not([data-iphone])')].filter(d => !d.closest('[hidden]'));      // kapalı bölümün modeli inmez
+  function sirada() { for (const d of dugmeler()) { const ad = d.dataset.model, o = odalar.get(ad); if (!o) { if (!bekleyen(ad)) odalar.set(ad, odaKur(ad, d.dataset.baslik)); return; } if (o.durum === 'bekle') return; } }      // teker teker iner: ilk düğme bekletilmesin
   function yazilar() {
     for (const d of dugmeler()) {
       const y = d.querySelector('.yazi'), o = odalar.get(d.dataset.model); y.dataset.yazi ??= d.dataset.android || y.textContent;
@@ -112,8 +117,17 @@
     let var_ = false; try { var_ = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch { }
     tur = var_ ? 'android' : chrome && navigator.xr ? 'android-eski' : 'android-yok'; document.documentElement.dataset.tur = tur;
     if (tur !== 'android') { yazilar(); return; }
-    const b = document.createElement('script'); b.type = 'module'; b.src = adres('model-viewer.min.js'); b.onerror = () => { for (const d of dugmeler()) odalar.set(d.dataset.model, { durum: 'hata' }); yazilar(); };
-    document.head.appendChild(b); sirada(); yazilar();
+    kitaplik().catch(() => { for (const d of dugmeler()) odalar.set(d.dataset.model, { durum: 'hata' }); yazilar(); });
+    sirada(); yazilar();
+  }
+  let inen;                                                           // sayfanın içinde çevrilen ürün de aynı kütüphaneyi kullanır, bir kez iner
+  const kitaplik = () => inen ??= new Promise((tamam, ret) => { const b = document.createElement('script'); b.type = 'module'; b.src = adres('model-viewer.min.js'); b.onload = tamam; b.onerror = () => { b.remove(); inen = null; ret(new Error('model-viewer inmedi')); }; document.head.appendChild(b); });
+  // Sayfadaki düğmeler değişince (başka ölçü seçildi, kurulum açıldı): artık düğmesi olmayan model bırakılır, yenisi iner
+  function yenile() {
+    if (tur !== 'android') return;
+    const gereken = new Set(dugmeler().map(d => d.dataset.model));
+    for (const [ad, o] of odalar) if (!gereken.has(ad)) { o.mv?.remove(); odalar.delete(ad); }
+    sirada(); yazilar();
   }
   async function androidAc(ad) {
     const o = odalar.get(ad); if (!o || o.durum === 'bekle') return;
@@ -125,7 +139,7 @@
   document.addEventListener('click', e => {
     const d = e.target.closest('[data-model]');
     if (d) {
-      e.preventDefault(); sil(); if (!urunSayfasi() && kutu()) d.after(kutu());
+      e.preventDefault(); if (bekleyen(d.dataset.model)) return; sil(); if (!urunSayfasi() && kutu()) d.after(kutu());
       if (tur === 'iphone') iphoneAc(d.dataset.model); else if (tur === 'android') androidAc(d.dataset.model); else if (tur !== 'android-bekle') acilmadi();
       return;
     }
@@ -135,5 +149,5 @@
     }
   });
   addEventListener('DOMContentLoaded', () => { document.documentElement.dataset.tur = tur; const k = document.querySelector('#telefon'); if (k) k.hidden = tur !== 'bilgisayar'; if (android && !iphone) androidBak(); });
-  window.__oda = { get tur() { return tur; }, odalar };
+  window.__oda = { get tur() { return tur; }, odalar, adres, kitaplik, oynat, yenile, tanit: (ad, t) => TANIM.set(ad, t) };
 })();

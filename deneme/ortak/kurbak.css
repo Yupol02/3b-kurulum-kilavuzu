@@ -1,0 +1,28 @@
+/* Kurbak: site, satıcı ekranı ve uygulamanın ortak değerleri. Uygulamadaki karşılığı uygulama/renkler dosyasında, sayılar aynı kalmalı. */
+:root {
+  --su: #f3f6f1;            /* sayfa zemini */
+  --kagit: #ffffff;         /* kart */
+  --cizgi: #d5ddd2;
+  --murekkep: #17251c;      /* ana yazı */
+  --soluk: #55645a;         /* ikinci yazı */
+  --yaprak: #1d6b3c;        /* ana düğme, bağlantı */
+  --yaprak-koyu: #14502c;   /* basılı hâl */
+  --yaprak-acik: #dfeee2;   /* seçili, dolgu */
+  --benek: #f2b632;         /* yalnız vurgu: adım numarası, yeni işareti */
+  --hata: #a5341f;
+  --hata-acik: #fbe6e0;
+  --kose: 14px;
+  --kose-kucuk: 10px;
+  --yazi: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--su); color: var(--murekkep); font: 17px/1.45 var(--yazi); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 28px; line-height: 1.15; font-weight: 650; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 20px; line-height: 1.25; font-weight: 650; }
+a { color: var(--yaprak); }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--benek); outline-offset: 2px; }
