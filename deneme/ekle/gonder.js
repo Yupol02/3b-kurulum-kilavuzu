@@ -1,6 +1,6 @@
 // "Gönder": telefonun paylaşım penceresi, yoksa dosya iner. Kime gideceğini satıcı seçer; sayfa hiçbir yere kendiliğinden bir şey yollamaz.
-import { el } from '../ortak/el.js?v=a557af4c';
-import { kaydet } from './cerceve.js?v=a557af4c';
+import { el } from '../ortak/el.js?v=495c86e3';
+import { hemenKaydet, kaydet } from './cerceve.js?v=495c86e3';
 
 function indir(dosya) {
   const adres = URL.createObjectURL(dosya);
@@ -30,6 +30,7 @@ export function gonder(t, dosya) {
     if (nasil === 'indi') indir(d);
     t.gonderildi = new Date().toISOString();
     kaydet(t);
+    hemenKaydet();
     durum.textContent = nasil === 'indi' ? `İndi: ${d.name}. Size yazan kişiye e-posta ya da WhatsApp ile yollayın.` : 'Paylaşıldı. Ürününüze bakıp bağlantısını size yollayacağız.';
     kutu.querySelector('.don')?.remove();
     kutu.append(el('p', { class: 'don' }, el('a', { href: '#' }, 'Başka ürün ekleyin')));

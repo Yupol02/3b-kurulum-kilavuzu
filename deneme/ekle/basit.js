@@ -1,12 +1,12 @@
 // Kurulmayan ürün: fotoğraf, iki ölçü, ad. Yuvarlak üründe kenar, düz üründe dört köşe fotoğrafta gösterilir.
-import { el } from '../ortak/el.js?v=a557af4c';
+import { el } from '../ortak/el.js?v=495c86e3';
 import { kenarBul, kenarCiz } from '../motor/foto.js';
 import { duzlestir, koseBul, koseOrani, TAM } from '../motor/duzle.js';
 import { basitUrun } from '../motor/gonderi.js';
 import { cm, olcuAlanlari, TURLER } from '../motor/urun.js';
-import { adKutusu, baslik, ekranYaz, git, hemenKaydet, kaydet, kutucuk, olcuOku, tamamMi } from './cerceve.js?v=a557af4c';
-import { fotoAl, fotoSec, jpeg, kucult, noktalar, veriAdresi } from './foto.js?v=a557af4c';
-import { koseSecici } from './kose.js?v=a557af4c';
+import { adKutusu, baslik, ekranYaz, git, hemenKaydet, kaydet, kutucuk, olcuOku, tamamMi } from './cerceve.js?v=495c86e3';
+import { fotoAl, fotoSec, jpeg, kucult, noktalar, veriAdresi } from './foto.js?v=495c86e3';
+import { koseSecici } from './kose.js?v=495c86e3';
 
 const PAY = .06;                                 // yazılan ölçü fotoğraftan bu kadar ayrılırsa bir kez sorulur
 const KENAR_ICIN = 1000;                         // kenar bu boydaki kopyada aranır; telefonda bekletmesin

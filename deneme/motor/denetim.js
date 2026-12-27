@@ -11,8 +11,8 @@ export const YUKARI = {
   arka: [0, 1, 0],
   dik: [0, 1, 0],
 };
-// Pimlere yalnız oturan raf bu duruşlarda düşer. Sırtüstü gövdede arkaya yaslanır, yerinde kalır
-const RAF_DUSUREN = { yuz: 'yüzüstü çevriliyor', yatik: 'yan yatırılıyor' };
+// Pimlere yalnız oturan raf bu duruşlarda düşer. Sırtüstü gövdede arkalığa yaslanır, yalnız kayabilir; arkalık yoksa arkadan düşer
+const RAF_DUSUREN = { yuz: 'yüzüstü çevriliyor', yatik: 'yan yatırılıyor', sirt: 'sırtüstü yatırılıyor' };
 const ON = [0, 0, 1];
 const YONLER = [[0, 1, 0], [0, 0, 1], [1, 0, 0], [-1, 0, 0], [0, 0, -1], [0, -1, 0]];
 
@@ -22,6 +22,8 @@ const TEMAS = .5;
 // Paneller birleşmeden önce takılanlar ve ikisi de yerindeyken takılanlar
 const ONCE = ['kavela', 'mil', 'pim', 'mentese', 'kulp', 'ayakVidasi', 'ayak'];
 const SONRA = ['kilit', 'vida', 'civi'];
+// İki paneli birbirine çeken parçalar; çivi arkalığı tutar ama gövdeyi sıkmaz
+const SIKAN = ['kilit', 'vida'];
 // Bu parçalar panelin geleceği doğrultuyu belirler
 const YOL_GOSTEREN = ['kavela', 'mil', 'mentese'];
 // Raf pimin üstüne, kapak menteşeyle bir panele tutunur; o panel yerinde olmalı
@@ -82,6 +84,8 @@ function sirala(adlar) {
   if (kucuk.length > 3) return `${kucuk[0]}, ${kucuk[1]} ve ${kucuk.length - 2} parça`;
   return kucuk.slice(0, -1).join(', ') + ' ve ' + kucuk.at(-1);
 }
+
+const buyukBas = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 
 /* ==================== Ürünü okuma ==================== */
 
@@ -189,6 +193,7 @@ function aletEngeli(u, b, durus, takili, takilanBag) {
 // Her panel takılmadan hemen önce gor(adimNo, id, yol) çağrılır. ilkHatadaDur: yalnız "geçiyor mu" sorusu için
 function yurut(u, { gor = null, ilkHatadaDur = false } = {}) {
   const hatalar = [];
+  const uyarilar = [];
   const gelen = new Set();
   const getirilen = new Set();
   const takili = new Map();
@@ -297,7 +302,39 @@ function yurut(u, { gor = null, ilkHatadaDur = false } = {}) {
     const { durus } = u.adimlar[i];
     if (!RAF_DUSUREN[durus] || durus === u.adimlar[i - 1]?.durus) return;
     const raflar = [...takili.keys()].filter(id => [...u.bag.values()].some(b => b.tip === 'pim' && b.b === id));
-    if (raflar.length) hata(no, 'bag', raflar[0], [], `${raflar.length > 1 ? 'Raflar' : ad(raflar[0])} pimlerinden düşer, gövde bu adımda ${RAF_DUSUREN[durus]}.`);
+    if (!raflar.length) return;
+    if (durus === 'sirt' && [...takili.keys()].some(id => u.parca.get(id).rol === 'arkalik')) {
+      uyarilar.push({ adim: no, tur: 'gevsek', parca: raflar[0], engel: raflar, mesaj: `Gövde bu adımda sırtüstü yatırılıyor, ${raflar.length > 1 ? 'raflar' : 'raf'} pimlerinden kayabilir.` });
+      return;
+    }
+    hata(no, 'bag', raflar[0], [], `${raflar.length > 1 ? 'Raflar' : ad(raflar[0])} pimlerinden düşer, gövde bu adımda ${RAF_DUSUREN[durus]}.`);
+  }
+
+  // Paneller yalnız mil ve kavelayla dururken gövde çevrilirse ayrılabilir. Dikkatle yapılabildiği için hata değil uyarıdır
+  function sikilmamisMi(no, i) {
+    const simdiki = YUKARI[u.adimlar[i].durus];
+    const onceki = YUKARI[u.adimlar[i - 1]?.durus];
+    if (!onceki || !simdiki || ayni(simdiki, onceki)) return;
+    const cift = b => [b.a, b.b].sort().join();
+    const sikan = [...u.bag.values()].filter(b => SIKAN.includes(b.tip) && takili.has(b.a) && takili.has(b.b));
+    const sikili = new Set(sikan.filter(b => takilanBag.has(b.id)).map(cift));
+    const gevsek = sikan.filter(b => !sikili.has(cift(b)));
+    if (!gevsek.length) return;
+    const ayrilan = [...new Set(gevsek.map(b => (takili.get(b.a) > takili.get(b.b) ? b.a : b.b)))];
+    const ne = TIP_ADI[gevsek[0].tip][gevsek.length > 1 ? 1 : 0];
+    uyarilar.push({ adim: no, tur: 'gevsek', parca: gevsek[0].id, engel: ayrilan, mesaj: `${ne} daha sıkılmadı, gövde çevrilirken ${sirala(ayrilan.map(ad))} ayrılabilir.` });
+  }
+
+  // Vidalı panel, vidası sıkılana dek elle tutulur. Araya başka adım girerse tutacak el kalmaz
+  function vidasizKaldiMi(no, i) {
+    const yeni = u.adimlar[i].tak || [];         // bu adımda gelen panel öncekini tutmaz, onu da tutmak gerekir
+    const yerinde = id => takili.has(id) && !yeni.includes(id);
+    const vidasi = id => [...u.bag.values()].filter(b => SIKAN.includes(b.tip) && (b.a === id || b.b === id) && yerinde(b.a) && yerinde(b.b));
+    const kalan = (u.adimlar[i - 1]?.tak || []).filter(id => {
+      const v = vidasi(id);
+      return v.length && v.every(b => b.tip === 'vida' && !takilanBag.has(b.id));
+    });
+    if (kalan.length) uyarilar.push({ adim: no, tur: 'gevsek', parca: kalan[0], engel: kalan, mesaj: `${buyukBas(sirala(kalan.map(ad)))} daha vidalanmadı, siz öbür parçayı takarken düşebilir.` });
   }
 
   function yolCumlesi(id, yol) {
@@ -323,6 +360,7 @@ function yurut(u, { gor = null, ilkHatadaDur = false } = {}) {
       else baglar.push(b);
     }
     rafDusuyorMu(no, i);
+    sikilmamisMi(no, i);
     // Yalnız gövdeyi çeviren adım: ortada en az iki panellik bir gövde olmalı
     const bos = !(a.getir || []).length && !tak.length && !baglar.length;
     if (bos && takili.size < 2) hata(no, 'yol', null, [], 'Burada daha çevrilecek bir gövde yok.');
@@ -330,10 +368,11 @@ function yurut(u, { gor = null, ilkHatadaDur = false } = {}) {
     baglariTak(no, a.durus, ONCE.flatMap(tip => baglar.filter(b => b.tip === tip)));
     for (const id of tak) panelTak(id, no, a.durus);
     baglariTak(no, a.durus, baglar.filter(b => SONRA.includes(b.tip)));
+    vidasizKaldiMi(no, i);
   });
 
   if (!(ilkHatadaDur && hatalar.length)) eksikleriYaz();
-  return hatalar;
+  return { hatalar, uyarilar };
 
   function eksikleriYaz() {
     const son = u.adimlar.length;
@@ -374,7 +413,7 @@ function gecenTasimalar(urun) {
     for (let j = 1; j <= n + 1; j++) {
       if (j === i || j === i + 1) continue;                  // yerinde kalıyor
       const yeni = adimTasi(urun, i, j);
-      if (!yurut(oku(yeni), { ilkHatadaDur: true }).length) gecen.push({ adim: i, once: j });
+      if (kurulurMu(yeni)) gecen.push({ adim: i, once: j });
     }
   }
   return gecen;
@@ -392,14 +431,18 @@ function oneriSec(urun, hata, gecen) {
 
 /* ==================== Dışa verilenler ==================== */
 
+// hatalar: bu sırayla kurulamaz · uyarilar: kurulur ama riskli
 export function denetle(urun) {
-  const hatalar = yurut(oku(urun));
+  const { hatalar, uyarilar } = yurut(oku(urun));
   if (hatalar.length && hatalar.every(h => h.tur !== 'eksik')) {
     const gecen = gecenTasimalar(urun);
     for (const h of hatalar) h.oneri = oneriSec(urun, h, gecen);
   }
-  return { tamam: !hatalar.length, hatalar };
+  return { tamam: !hatalar.length, hatalar, uyarilar };
 }
+
+// Yalnız "kurulur mu?" sorusu: ilk hatada durur, öneri aramaz, uyarıya bakmaz
+export const kurulurMu = urun => !yurut(oku(urun), { ilkHatadaDur: true }).hatalar.length;
 
 // Panelin geldiği taraf, ürün ekseninde birim vektör: [1,0,0] = sağdan gelir. Gelecek yer yoksa null.
 // Başlangıç paneli yukarıdan konur.

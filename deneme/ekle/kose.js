@@ -1,5 +1,5 @@
 // Fotoğrafta ürünün dört köşesi: bulunan yere konur, satıcı parmağıyla düzeltir. Parmağın altı küçük büyüteçte görünür.
-import { el } from '../ortak/el.js?v=a557af4c';
+import { el } from '../ortak/el.js?v=495c86e3';
 import { esle, koseDogruMu } from '../motor/duzle.js';
 
 const ADLAR = ['Sol üst köşe', 'Sağ üst köşe', 'Sağ alt köşe', 'Sol alt köşe'];

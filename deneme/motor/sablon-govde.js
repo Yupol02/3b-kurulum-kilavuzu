@@ -2,6 +2,8 @@
 // Birkaç ölçüden panelleri, delik yerlerini ve kurulum sırasını hesaplar. three gerekmez.
 // Ölçüler mm. x sağ, y yukarı, z ön; yer y = 0, dış ölçünün ortası x = z = 0.
 
+import { baslangicPaneli } from './denetim.js';
+
 /* ==================== Sabitler ==================== */
 
 const ARKALIK_KALIN = 3;
@@ -34,6 +36,7 @@ const CEVRILMEZ = 100;           // kg. Kurulumda çevrilen gövde; yarısı kal
 const SARKMA = 900;
 const DEVRILME = 600;
 const EN_COK_CUMLE = 120;
+const BIRLESTIREN = ['kilit', 'vida', 'civi'];                  // iki panel yerindeyken takılır, panel getirmez
 
 const SAG = [1, 0, 0];
 const SOL = [-1, 0, 0];
@@ -566,7 +569,7 @@ function neyi(paneller) {
   return birlestirSozleri(sozler);
 }
 
-function sirayiKur(g, yer, paneller, baglar, ikiKisi) {
+function sirayiKur(g, yer, paneller, baglar) {
   const sec = kosul => paneller.filter(kosul).map(p => p.id);
   const bagSec = kosul => baglar.filter(kosul).map(b => b.id);
   const dikmeler = sec(p => p.rol === 'dikme');
@@ -577,7 +580,6 @@ function sirayiKur(g, yer, paneller, baglar, ikiKisi) {
   const arada = g.ust === 'arada';
   const cogulDikme = dikmeler.length > 1;
   const ozet = ids => neyi(paneller.filter(p => ids.includes(p.id)));
-  const ARKA_KENAR = 'Panelleri arka kenarı üstüne dikin. ';
 
   // Araya giren üst panel yanlara yatay, dikmelere düşey bağlanır. İkisi aynı anda takılamaz:
   // dikme varsa önce alt, dikme ve üst birleşir, yanlar sonra iki taraftan kapanır.
@@ -601,10 +603,7 @@ function sirayiKur(g, yer, paneller, baglar, ikiKisi) {
   arkalikAdimi();
   rafAdimi();
   kapakAdimlari();
-  if (adimlar.at(-1).durus !== 'dik') {
-    ekle('Ayağa kaldırma', 'dik', {}, 'Yerine koyun, köşelere bastırıp sallanmadığına bakın.');
-  }
-  return bitir(adimlar, ikiKisi);
+  return adimlar;
 
   /* ---------- Minifiks: sol yan yatık başlar ---------- */
   function minifiksYandan() {
@@ -806,20 +805,64 @@ function sirayiKur(g, yer, paneller, baglar, ikiKisi) {
 }
 
 const EN_AZ_ADIM = 6;
+const ARKA_KENAR = 'Panelleri arka kenarı üstüne dikin. ';
 
-function bitir(adimlar, ikiKisi) {
+// Gövde yatarken biten kurulumun son adımı. Satıcı bunu taşıyamaz: sıra değişince gerekip gerekmediğine yeniden bakılır
+const KAPANIS = { ad: 'Ayağa kaldırma', durus: 'dik', getir: [], tak: [], bag: [], cumle: ['Yerine koyun, köşelere bastırıp sallanmadığına bakın.'] };
+const kapanisGerek = adimlar => adimlar.at(-1).durus !== 'dik';
+
+// Küçük üründe adımlar çok kalabalık olmasın: yerleştirme ile vidalama ayrılır. Kodlar burada verilir, taşınınca değişmez
+function numarala(adimlar) {
   const sonuc = [...adimlar];
-  // Küçük üründe adımlar çok kalabalık olmasın: yerleştirme ile vidalama ayrılır
-  while (sonuc.length < EN_AZ_ADIM) {
+  while (sonuc.length + kapanisGerek(sonuc) < EN_AZ_ADIM) {
     const i = sonuc.findIndex(a => a.bol);
     if (i < 0) break;
     sonuc.splice(i, 1, ...sonuc[i].bol);
   }
+  return sonuc.map((a, i) => ({ ...a, id: `a${i + 1}` }));
+}
+
+// Panel, ona ilk dokunulan adımda gelir: adım öne alınınca paneli de onunla gelir
+function getirilenleriDuzelt(adimlar, bagi) {
+  const taban = baslangicPaneli({ adimlar });
+  const gelen = new Set();
+  return adimlar.map(a => {
+    const dokunulan = a.bag.map(id => bagi.get(id)).filter(b => !BIRLESTIREN.includes(b.tip)).map(b => b.a);
+    const getir = [...new Set([...a.getir, ...(a.tak.length ? [taban] : []), ...dokunulan])].filter(id => !gelen.has(id) && !a.tak.includes(id));
+    for (const id of [...getir, ...a.tak]) gelen.add(id);
+    return { ...a, getir };
+  });
+}
+
+// Yalnız ayrı duran panele iş yapan adımda gövde çevrilmez: menteşe takılacak diye dolap kaldırılıp yeniden yatırılmaz
+function bosunaCevirme(adimlar, bagi) {
+  const govde = new Set();
+  const ayriIs = adimlar.map(a => {
+    const ayri = govde.size > 0 && a.bag.length > 0 && !a.tak.length && a.bag.every(id => !govde.has(bagi.get(id).a));
+    if (a.tak.length) for (const id of [baslangicPaneli({ adimlar }), ...a.tak]) govde.add(id);
+    return ayri;
+  });
   let durus = null;
-  return sonuc.map((a, i) => {
-    const cumle = cumleSec(a.cumle, durus && durus !== a.durus ? cevirme(a.durus, ikiKisi) : ['']);
-    durus = govdeVar(sonuc, i) ? a.durus : null;
-    return { id: `a${i + 1}`, ad: a.ad, durus: a.durus, getir: a.getir, tak: a.tak, bag: a.bag, cumle };
+  return adimlar.map((a, i) => {
+    const sonraki = adimlar.find((_, k) => k > i && !ayriIs[k]);
+    if (!ayriIs[i] || sonraki?.durus === a.durus) durus = a.durus;
+    return { ...a, durus };
+  });
+}
+
+// sira: satıcının dizdiği adım kodları. Verilmezse şablonun kendi sırası
+function sirayaKoy(ham, sira, baglar, ikiKisi) {
+  const dizili = sira ? sira.map(id => ham.find(a => a.id === id)) : ham;
+  const bagi = new Map(baglar.map(b => [b.id, b]));
+  let adimlar = bosunaCevirme(getirilenleriDuzelt(dizili, bagi), bagi);
+  if (kapanisGerek(adimlar)) adimlar = [...adimlar, { ...KAPANIS, id: `a${ham.length + 1}` }];
+  let durus = null;
+  return adimlar.map((a, i) => {
+    const cevrilir = durus && durus !== a.durus;
+    const cumleler = cevrilir ? a.cumle.map(c => c.replace(ARKA_KENAR, '')) : a.cumle;      // yatan gövdenin panelleri zaten arka kenarı üstündedir
+    const cumle = cumleSec(cumleler, cevrilir ? cevirme(a.durus, ikiKisi) : ['']);
+    durus = govdeVar(adimlar, i) ? a.durus : null;
+    return { id: a.id, ad: a.ad, durus: a.durus, getir: a.getir, tak: a.tak, bag: a.bag, cumle };
   });
 }
 
@@ -883,12 +926,20 @@ function uyarilariYaz(g, yer, paneller, ozet) {
 
 /* ==================== Şablon ==================== */
 
-export function govdeUret(girdi) {
+// → { …ürünün parçaları, sirala }. sirala(kodlar): aynı ürünün adımları satıcının sırasıyla. Hızlıdır, panelleri yeniden hesaplamaz
+function govdeKur(girdi) {
   const g = girdiyiOku(girdi);
   const yer = yerlesim(g);
   const paneller = panelleriKur(g, yer);
   const baglar = baglariKur(g, yer, paneller);
-  const adimlar = sirayiKur(g, yer, paneller, baglar, ikiKisiGerek(g, paneller));
+  const ikiKisi = ikiKisiGerek(g, paneller);
+  const ham = numarala(sirayiKur(g, yer, paneller, baglar));
+  return { g, yer, paneller, baglar, kodlar: ham.map(a => a.id), sirala: sira => sirayaKoy(ham, sira, baglar, ikiKisi) };
+}
+
+export function govdeUret(girdi) {
+  const { g, yer, paneller, baglar, sirala } = govdeKur(girdi);
+  const adimlar = sirala();
   const ozet = ozetle(g, paneller, baglar, adimlar);
   return {
     olcu: { en: g.en, boy: g.boy, derin: g.derin },
@@ -901,6 +952,12 @@ export function govdeUret(girdi) {
     ozet,
     uyarilar: uyarilariYaz(g, yer, paneller, ozet),
   };
+}
+
+// Sırası değişebilen adımların kodları ve onları istenen sırayla yazan işlev (motor/sira.js)
+export function govdeSirasi(girdi) {
+  const { kodlar, sirala } = govdeKur(girdi);
+  return { kodlar, sirala };
 }
 
 const KULP_CIKINTISI = 27;

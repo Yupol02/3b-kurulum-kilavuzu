@@ -1,7 +1,7 @@
 // Ekranların ortak parçaları: başlık, ölçü kutusu, ad kutusu, ekrandan ekrana geçiş, kayıt.
-import { el } from '../ortak/el.js?v=a557af4c';
+import { el } from '../ortak/el.js?v=495c86e3';
 import { cm, cmOku } from '../motor/urun.js';
-import * as depo from './taslak.js?v=a557af4c';
+import * as depo from './taslak.js?v=495c86e3';
 
 export const govde = document.querySelector('#ekle');
 export const git = (t, ekran) => { location.hash = t ? `#${t.no}-${ekran}` : '#'; };
@@ -21,8 +21,15 @@ export async function hemenKaydet() {
   if (t) await depo.koy(t);
 }
 addEventListener('pagehide', hemenKaydet);
+document.addEventListener('visibilitychange', () => { if (document.hidden) hemenKaydet(); });      // telefon arkadaki sekmeyi habersiz kapatabilir
+
+// Ekrandan çıkarken kapatılacak şey: film gibi, arkada çalışmayı sürdürecek olan
+let cikinca = null;
+export const ekrandanCikinca = is => { cikinca = is; };
 
 export function ekranYaz(ad, ...icerik) {
+  cikinca?.();
+  cikinca = null;
   govde.replaceChildren(...icerik.flat(Infinity).filter(Boolean));
   document.body.dataset.ekran = ad;
   document.body.dataset.hazir = '';

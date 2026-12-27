@@ -114,6 +114,46 @@ html:not([data-tur$="-yok"]) .baska-tarayici { display: none; }
 .goz-kutu .soluk { margin-top: -10px; }
 details .form { padding: 4px 0 14px; }
 
+/* Kurulum sırası */
+.film-yeri { position: relative; height: clamp(190px, 36vh, 330px); margin: -4px calc(-1 * var(--kenar)) 0; background: var(--sahne); overflow: hidden; }
+.film-yeri canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.film-yeri canvas:active { cursor: grabbing; }
+.film-yeri p { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 20px; color: var(--soluk); }
+.film-yeri[data-durum=hazir] p { display: none; }
+.film-yeri[data-durum=yok] { height: auto; min-height: 90px; }
+.film-yeri[data-durum=yok] canvas, .film-yeri[data-durum=yok] + .kumanda { display: none; }
+.kumanda { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto 52px; align-items: center; gap: 8px; }
+.kumanda button { padding: 0 6px; }
+.kumanda [aria-label] { font-size: 24px; line-height: 1; }
+.kumanda .sayi { min-width: 58px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gizli-duyuru { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.adimlar { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cizgi); }
+.adimlar li { border-bottom: 1px solid var(--cizgi); }
+.adimlar li, .sira .altta { scroll-margin-top: calc(clamp(190px, 36vh, 330px) + 74px); }
+.adim { width: 100%; min-height: 60px; padding: 11px 0; display: flex; align-items: flex-start; gap: 12px; text-align: left; border: 0; border-radius: 0; background: none; font-weight: 400; line-height: 1.35; }
+.adim:active { background: none; }
+.adim i { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--yaprak-acik); font-style: normal; font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; }
+[data-oynuyor] > .adim i { background: var(--benek); }
+.adim > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.adim b { display: block; font-weight: 650; }
+.adim span span { font-size: 16px; color: var(--soluk); }
+.adim small { display: block; margin-top: 3px; font-size: 15px; font-weight: 600; color: var(--yaprak); }
+.adim-ici { display: grid; gap: 12px; padding: 0 0 16px 42px; }
+.araclar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.araclar > button:not(.yazi-dugme) { flex: 1 1 116px; }
+.engel, .incele { display: grid; gap: 8px; padding: 14px; border-radius: var(--kose-kucuk); background: var(--hata-acik); }
+.incele { background: var(--yaprak-acik); }
+.adimlar li > .incele { margin: 0 0 14px 42px; }
+.incele label { font-weight: 600; }
+.incele label small { display: block; font-weight: 400; font-size: 14px; color: var(--soluk); }
+.incele .yazi-dugme, .engel .yazi-dugme { justify-self: start; }
+.cumle-yaz { display: grid; gap: 8px; }
+.cumle-yaz label { font-size: 15px; color: var(--soluk); }
+.ekle textarea { width: 100%; padding: 10px 12px; border: 1px solid #a9b5aa; border-radius: var(--kose-kucuk); background: var(--kagit); line-height: 1.4; resize: vertical; }
+.onaylandi { font-weight: 600; color: var(--yaprak); }
+.sira .altta > .yazi-dugme { justify-self: center; }
+@media (max-width: 359px) { .kumanda { grid-template-columns: 44px minmax(0, 1fr) auto 44px; gap: 6px; } .kumanda [data-is=oynat] { font-size: 16px; padding: 0 2px; } .kumanda .sayi { min-width: 54px; font-size: 16px; } .adim-ici, .adimlar li > .incele { margin-left: 0; padding-left: 0; } .engel, .incele { padding: 12px; } .adimlar li > .incele { padding: 12px; } }
+
 /* Son ekran */
 .kiyas { aspect-ratio: 4 / 3; border-radius: var(--kose); overflow: hidden; background: #eceae4; display: grid; place-items: center; color: var(--soluk); }
 .kiyas img { width: 100%; height: 100%; object-fit: cover; }
@@ -138,6 +178,8 @@ details .form { padding: 4px 0 14px; }
   .mobilya { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 44px; align-items: start; }
   .tutan { margin: 0; padding: 20px 0; border: 0; top: 10px; }
   .cizim { max-height: 60vh; }
+  .film-yeri { height: min(62vh, 560px); margin: 0; border-radius: var(--kose); }
+  .adimlar li, .sira .altta { scroll-margin-top: 20px; }
   .turler { gap: 12px; }
   .turler:has(> :nth-child(8)) { grid-template-columns: repeat(8, 1fr); }
 }

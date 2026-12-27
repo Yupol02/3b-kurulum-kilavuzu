@@ -1,15 +1,16 @@
 // Satıcının ürün ekleme sayfası. Adresteki # hangi ürünün hangi ekranı olduğunu söyler: #3-olcu. Geri tuşu böyle çalışır.
-import { el } from '../ortak/el.js?v=a557af4c';
+import { el } from '../ortak/el.js?v=495c86e3';
 import { govdeUret, VARSAYILAN } from '../motor/sablon-govde.js';
 import { TURLER } from '../motor/urun.js';
-import { basitEkran, turAdi } from './basit.js?v=a557af4c';
-import { baslik, ekranYaz, git, hemenKaydet } from './cerceve.js?v=a557af4c';
-import { govdeCiz } from './cizim.js?v=a557af4c';
-import { farkliEkran } from './farkli.js?v=a557af4c';
-import { dene, mobilyaEkrani, mobilyaTaslagi } from './mobilya.js?v=a557af4c';
-import { SIMGE } from './simgeler.js?v=a557af4c';
-import { baglantiOku, sonEkran, uretici } from './son.js?v=a557af4c';
-import * as depo from './taslak.js?v=a557af4c';
+import { basitEkran, turAdi } from './basit.js?v=495c86e3';
+import { baslik, ekranYaz, git, hemenKaydet } from './cerceve.js?v=495c86e3';
+import { govdeCiz } from './cizim.js?v=495c86e3';
+import { farkliEkran } from './farkli.js?v=495c86e3';
+import { dene, mobilyaEkrani, mobilyaTaslagi } from './mobilya.js?v=495c86e3';
+import { SIMGE } from './simgeler.js?v=495c86e3';
+import { baglantiOku, sonEkran, uretici } from './son.js?v=495c86e3';
+import { siraEkrani, siraHazirMi } from './sira.js?v=495c86e3';
+import * as depo from './taslak.js?v=495c86e3';
 
 const BASITLER = [['vazo'], ['saksi'], ['kase'], ['abajur', 'yuvarlak'], ['tablo'], ['hali'], ['hali', 'yuvarlakDuz'], ['kutu']];
 const MOBILYALAR = ['kitaplik', 'tv', 'ayakkabilik', 'dolap'];
@@ -30,7 +31,7 @@ function tus(ad, simge, is) {
 
 const tarih = iso => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 const adi = t => t.ad.trim() || (t.yol === 'farkli' ? 'Adsız ürün' : t.yol === 'mobilya' ? TURLER[t.tur].ad : turAdi(t));
-const sonYeri = t => (t.yol === 'farkli' ? 'farkli' : t.onay ? 'boy' : t.yol === 'mobilya' ? 'olcu' : 'basit');
+const sonYeri = t => (t.yol === 'farkli' ? 'farkli' : siraHazirMi(t) && t.sira ? 'sira' : t.onay ? 'boy' : t.yol === 'mobilya' ? 'olcu' : 'basit');
 
 function taslakSatiri(t) {
   const resim = t.foto || t.fotolar?.[0];
@@ -86,12 +87,13 @@ async function yonlendir() {
   document.querySelector('.serit .geri').hidden = !t;
   if (!t) return baslangic();
   setTimeout(() => uretici().catch(() => {}), 1500);      // son ekranda bekletmesin: satıcı yazarken iner
-  if (ekran === 'boy' && t.yol !== 'farkli') {
+  if (['boy', 'sira'].includes(ekran) && t.yol !== 'farkli') {
     if (t.yol === 'mobilya') {
       const { hata, ekran: nerede } = dene(t.girdi);
       if (hata) return git(t, nerede);
     }
-    return sonEkran(t);
+    if (ekran === 'boy') return sonEkran(t);
+    return siraHazirMi(t) ? siraEkrani(t) : git(t, 'boy');
   }
   if (t.yol === 'farkli') return farkliEkran(t);
   if (t.yol === 'mobilya') return mobilyaEkrani(t, ['ic', 'gorunus'].includes(ekran) ? ekran : 'olcu');

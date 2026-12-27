@@ -3,8 +3,10 @@
 import { TURLER, SURUM, cm, dogrula, kodYap, olcuAlanlari } from './urun.js';
 import { denetle } from './denetim.js';
 import { govdeUrunu } from './sablon-govde.js';
+import { EN_COK_CUMLE, EN_COK_NOT } from './sira.js';
 
 export const EN_COK_FOTO = 6;
+const EN_COK_ADIM = 30;
 const EN_BUYUK_FOTO = 6e6;                       // harf; 1600 noktalık fotoğraf bunun onda biri kadardır
 const FOTO = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/;
 
@@ -31,7 +33,8 @@ export function basitUrun({ ad, tur, bicim, olculer, foto, onay = null }) {
 }
 
 // onay: satıcının "Evet, boyu doğru" dediği an · tarih: dosyanın hazırlandığı an
-export const urunGonderisi = (urun, { onay, tarih }) => JSON.stringify({ kurbak: 1, tip: 'urun', tarih, boyOnayi: onay, urun });
+// inceleme: satıcının "Bizde böyle takılıyor" dediği, bizim denetimin kabul etmediği adımlar: { adim, yon: -1 önce / 1 sonra, komsu, not }
+export const urunGonderisi = (urun, { onay, tarih, inceleme = [] }) => JSON.stringify({ kurbak: 1, tip: 'urun', tarih, boyOnayi: onay, inceleme, urun });
 export const farkliGonderisi = ({ ad, tur = '', olculer, not = '', fotolar }, { tarih }) =>
   JSON.stringify({ kurbak: 1, tip: 'farkli', tarih, farkli: { ad: ad.trim(), tur, olculer, not: not.trim(), fotolar } });
 
@@ -59,7 +62,7 @@ function urunAl(u) {
     // Satıcı sırayı ve cümleleri değiştirebilir; parçalar aynı kalmalı
     if (Array.isArray(u.adimlar) && JSON.stringify(u.adimlar) !== JSON.stringify(urun.adimlar)) {
       const kodlar = d => (Array.isArray(d) ? d.map(k => yazi(k, 40)) : []);
-      urun.adimlar = u.adimlar.map(a => ({ id: yazi(a.id, 40), ad: yazi(a.ad, 60), durus: yazi(a.durus, 10), getir: kodlar(a.getir), tak: kodlar(a.tak), bag: kodlar(a.bag), cumle: yazi(a.cumle, 200) }));
+      urun.adimlar = u.adimlar.map(a => ({ id: yazi(a.id, 40), ad: yazi(a.ad, 60), durus: yazi(a.durus, 10), getir: kodlar(a.getir), tak: kodlar(a.tak), bag: kodlar(a.bag), cumle: yazi(a.cumle, EN_COK_CUMLE) }));
     }
     return urun;
   }
@@ -68,7 +71,9 @@ function urunAl(u) {
   return { ...basitUrun({ ad, tur: u.tur, bicim: yazi(u.sablon?.ad, 20), olculer, foto: fotoAl(u.foto), onay }), olculer };
 }
 
-// metin → { tip, tarih, boyOnayi, urun } ya da { tip, tarih, farkli } · okunamazsa Error (cümlesi gösterilir)
+const incelemeAl = l => (Array.isArray(l) ? l : []).slice(0, EN_COK_ADIM).map(i => ({ adim: yazi(i?.adim, 60), yon: i?.yon < 0 ? -1 : 1, komsu: yazi(i?.komsu, 60), not: yazi(i?.not, EN_COK_NOT) })).filter(i => i.adim && i.komsu);
+
+// metin → { tip, tarih, boyOnayi, inceleme, urun } ya da { tip, tarih, farkli } · okunamazsa Error (cümlesi gösterilir)
 export function gonderiOku(metin) {
   let g;
   try {
@@ -82,7 +87,9 @@ export function gonderiOku(metin) {
     const urun = urunAl(g.urun);
     const hatalar = [...dogrula(urun), ...(urun.parcalar.length ? denetle(urun).hatalar.map(h => `${h.adim}. adım: ${h.mesaj}`) : [])];
     if (hatalar.length) throw new Error(hatalar.join('\n'));
-    return { tip: 'urun', tarih, boyOnayi: tarihi(g.boyOnayi), urun };
+    const inceleme = urun.parcalar.length ? incelemeAl(g.inceleme) : [];
+    if (inceleme.length) urun.onay = null;       // incelenecek adımı olan ürünün sırası onaylanmış sayılmaz
+    return { tip: 'urun', tarih, boyOnayi: tarihi(g.boyOnayi), inceleme, urun };
   }
   if (g.tip === 'farkli' && g.farkli) {
     const f = g.farkli;

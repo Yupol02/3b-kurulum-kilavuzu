@@ -36,6 +36,7 @@ const TEPSI_ARA = 70;            // bekleyen panellerle küçük parçalar aras�
 const TEPSI_DAR = 30;            // 60 cm'ye sığmak için en çok buraya kadar daralır
 const TEPSI_EN = 700;            // küçük parça sırası bundan uzunsa alt sıraya geçer
 const EN_UZAK = 600;             // bekleyen parça gövdenin en çok bu kadar önünde başlar: oda dar
+const RAF_HIZA = 40;             // önden giren raf gövdenin bu kadar önünde hizalanır
 const TASMA = 40;                // yığında üstteki panel alttakinden en çok bu kadar taşar
 const DEGME = .5;                // yolda bundan az iç içe geçme değme sayılır
 const UZUN = 1200;               // bundan uzun ürün yatarken odanın içine değil duvar boyunca uzanır
@@ -338,8 +339,13 @@ export function kurulum(THREE, urun) {
     return Math.max(20, ...baglayan.map(k => uc(k)[0])) + 45;
   }
 
-  // Bekleyen kapak, yanındaki kapağın gövdenin önünde hizalanacağı yeri kapatmaz
-  const kapakYeri = id => girisPayi(id, TAK.get(id)) + PANEL.get(id).b[2] + 15;
+  // Kapaktan sonra önden girecek raf varsa bekleyen kapak ona gövdenin önünde yer bırakır
+  function rafaYer(id) {
+    const raflar = ANA.filter(a => a.tip === 'raf' && a.kur >= GEL.get(id) && a.kur < TAK.get(id));
+    return PANEL.get(id).tip === 'kapak' && raflar.length ? Math.max(...raflar.map(a => a.b[2])) + RAF_HIZA + 30 : 0;
+  }
+  // Bekleyen kapak, yanındaki kapağın gövdenin önünde hizalanacağı yeri de kapatmaz
+  const kapakYeri = id => Math.max(rafaYer(id), girisPayi(id, TAK.get(id)) + PANEL.get(id).b[2] + 15);
 
   const onu = (D, noktalar) => Math.max(...noktalar.map(v => gecici.copy(v).applyQuaternion(D.q).z + D.p.z));
 
@@ -621,7 +627,7 @@ export function kurulum(THREE, urun) {
     const ucu = k => k.m[0] * y[0] + k.m[1] * y[1] + k.m[2] * y[2];
     const kendi = panelKutusu(id, son);
     const dis = Math.max(...[...takili].map(t => panelKutusu(t, merkezi(govde, t))).map(k => ucu(k) + yarisi(k, y)));
-    const cik = dis - (ucu(kendi) - yarisi(kendi, y)) + 40;
+    const cik = dis - (ucu(kendi) - yarisi(kendi, y)) + RAF_HIZA;
     return cik > yakin ? [yakin, cik] : [yakin];
   }
 
@@ -780,8 +786,9 @@ export function kurulum(THREE, urun) {
       let supuran = on;
       if (D.donus) for (let i = 0; i <= 24; i++) supuran = Math.max(supuran, onu(donusAni(D.donus, i / 24), once));
       const { arka } = kaplama([...bekleyen.keys()]);
-      if (arka < supuran + 40) D.it = supuran + ARA - arka;
-      if (arka + D.it - on > EN_UZAK) D.cek = on + ARA - arka - D.it;
+      const ara = Math.max(ARA, ...[...bekleyen.keys()].map(rafaYer));
+      if (arka < supuran + 40) D.it = supuran + ara - arka;
+      if (arka + D.it - on > EN_UZAK) D.cek = on + ara - arka - D.it;
       for (const yer of bekleyen.values()) yer.c.z += D.it + D.cek;
     }
 

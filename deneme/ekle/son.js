@@ -1,14 +1,15 @@
 // Son ekran: "Boyu doğru mu?" → Telefonumda dene → Gönder. Ürün bu telefonda hazırlanır, sunucuya gitmez.
-import { el } from '../ortak/el.js?v=a557af4c';
+import { el } from '../ortak/el.js?v=495c86e3';
 import { gonderiAdi, urunGonderisi } from '../motor/gonderi.js';
 import { govdeUret, govdeUrunu, VARSAYILAN } from '../motor/sablon-govde.js';
 import { cm, kodYap, olcuYazisi, TURLER } from '../motor/urun.js';
-import { basitUrunYap } from './basit.js?v=a557af4c';
-import { baslik, ekranYaz, git, govde, kaydet } from './cerceve.js?v=a557af4c';
-import { gonder } from './gonder.js?v=a557af4c';
+import { basitUrunYap } from './basit.js?v=495c86e3';
+import { baslik, ekranYaz, git, govde, hemenKaydet, kaydet } from './cerceve.js?v=495c86e3';
+import { gonder } from './gonder.js?v=495c86e3';
+import { sirayaGit } from './sira.js?v=495c86e3';
 
 const oda = window.__oda;
-export const uretici = () => Promise.all([import('../motor/uretim.js'), import('../motor/kiyas.js')]);
+export const uretici = () => Promise.all([import('../motor/uretim.js'), import('../motor/kiyas.js'), import('../motor/izle.js')]);
 const urunYap = t => (t.yol === 'mobilya' ? govdeUrunu({ kod: kodYap(t.ad), ad: t.ad.trim(), girdi: t.girdi, onay: null }) : basitUrunYap(t));
 
 const adresler = [];                             // önceki denemenin dosyaları bellekte birikmesin
@@ -120,20 +121,21 @@ export async function sonEkran(t) {
     aciklama.after(...[olcuSecimi()].filter(Boolean));
     if (t.onay) return onaylandi();
     altta.replaceChildren(el('div', { class: 'yan-yana' },
-      el('button', { type: 'button', class: 'ana', 'data-is': 'dogru', onclick: () => { t.onay = new Date().toISOString(); kaydet(t); onaylandi(); } }, 'Evet, doğru'),
+      el('button', { type: 'button', class: 'ana', 'data-is': 'dogru', onclick: () => { t.onay = new Date().toISOString(); kaydet(t); hemenKaydet(); onaylandi(); } }, 'Evet, doğru'),
       el('button', { type: 'button', 'data-is': 'duzelt', onclick: duzelt }, 'Hayır, düzelteyim')));
   }
 
   function onaylandi() {
-    govde.querySelector('h1').textContent = 'Ürününüz hazır';
-    if (t.yol !== 'mobilya') urun.onay = t.onay;      // mobilyada sıranın da onayı gerekir, o ayrı sorulur
-    const dosya = new File([urunGonderisi(urun, { onay: t.onay, tarih: new Date().toISOString() })], gonderiAdi(t.ad), { type: 'text/plain' });
+    const mobilya = t.yol === 'mobilya';
+    govde.querySelector('h1').textContent = mobilya ? 'Boyu tamam' : 'Ürününüz hazır';
+    if (!mobilya) urun.onay = t.onay;            // mobilyada sıranın da onayı gerekir, o sonraki ekranda sorulur
+    const dosya = () => new File([urunGonderisi(urun, { onay: t.onay, tarih: new Date().toISOString() })], gonderiAdi(t.ad), { type: 'text/plain' });
     altta.replaceChildren(...[
       oda.tur === 'bilgisayar' ? bilgisayarda() : el('div', { class: 'dugmeler' }, el('button', { type: 'button', id: 'dene', disabled: true }, el('b', {}, 'Telefonumda dene'), el('span', { class: 'yazi' }, 'Hazırlanıyor…'))),
       el('div', { class: 'uyari', id: 'uyari', role: 'status' }, el('p', {}), el('button', { id: 'adresKopya', type: 'button', hidden: true }, 'Bağlantıyı kopyala')),
-      gonder(t, dosya),
-      t.yol === 'mobilya' ? mobilyaBilgisi() : null,
-      el('p', { class: 'don' }, el('button', { type: 'button', class: 'yazi-dugme', 'data-is': 'duzelt', onclick: () => { t.onay = null; kaydet(t); duzelt(); } }, 'Ürünü düzelt')),
+      mobilya ? sonrakiIs() : gonder(t, dosya),
+      mobilya ? mobilyaBilgisi() : null,
+      el('p', { class: 'don' }, el('button', { type: 'button', class: 'yazi-dugme', 'data-is': 'duzelt', onclick: () => { t.onay = null; if (t.sira) t.sira.onay = null; kaydet(t); duzelt(); } }, 'Ürünü düzelt')),
     ].filter(Boolean));
     kamerayiBagla();
   }
@@ -142,7 +144,7 @@ export async function sonEkran(t) {
   function bilgisayarda() {
     if (t.yol !== 'mobilya') return el('p', { class: 'soluk' }, 'Kamerayla denemek için ürünü telefonunuzdan ekleyin.');
     const yeri = el('div', { class: 'karekod' });
-    const betik = el('script', { src: new URL('../ortak/qrcode.min.js?v=a557af4c', import.meta.url).href });
+    const betik = el('script', { src: new URL('../ortak/qrcode.min.js?v=495c86e3', import.meta.url).href });
     betik.onload = () => {
       yeri.innerHTML = new window.QRCode({ content: location.href.split('#')[0] + baglantiYaz(t), padding: 0, ecl: 'L', join: true, container: 'svg-viewbox', color: '#17251c', background: '#ffffff', xmlDeclaration: false }).svg();
       yeri.firstElementChild.setAttribute('role', 'img');
@@ -153,12 +155,18 @@ export async function sonEkran(t) {
     return yeri;
   }
 
+  // Mobilya burada bitmez: alıcı onu kendi kuracak, sırasına da bakılır
+  function sonrakiIs() {
+    return el('section', { class: 'baglanti' },
+      el('button', { type: 'button', class: 'ana genis', 'data-is': 'siraya', onclick: () => sirayaGit(t) }, 'Kurulumuna bakın'),
+      el('p', { class: 'soluk' }, `Son iş: ${urun.adimlar.length} adımlık kurulum filmini izleyip sırasını onaylayın. Sonra gönderirsiniz.`));
+  }
+
   function mobilyaBilgisi() {
     const { uyarilar } = govdeUret(t.girdi);
     return el('div', {},
       uyarilar.length ? el('details', { open: true }, el('summary', {}, 'Dikkat'), el('ul', { class: 'liste' }, uyarilar.map(u => el('li', {}, u)))) : null,
-      el('details', {}, el('summary', {}, 'Kutudaki parçalar'), el('table', {}, el('tbody', {}, parcalar(urun).map(([n, ad]) => el('tr', {}, el('th', { scope: 'row' }, ad), el('td', {}, String(n))))))),
-      el('details', {}, el('summary', {}, `Kurulum, ${urun.adimlar.length} adım`), el('ol', { class: 'liste' }, urun.adimlar.map(a => el('li', {}, a.cumle)))));
+      el('details', {}, el('summary', {}, 'Kutudaki parçalar'), el('table', {}, el('tbody', {}, parcalar(urun).map(([n, ad]) => el('tr', {}, el('th', { scope: 'row' }, ad), el('td', {}, String(n))))))));
   }
 }
 
