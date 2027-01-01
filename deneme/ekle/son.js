@@ -1,12 +1,12 @@
 // Son ekran: "Boyu doğru mu?" → Telefonumda dene → Gönder. Ürün bu telefonda hazırlanır, sunucuya gitmez.
-import { el } from '../ortak/el.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
 import { gonderiAdi, urunGonderisi } from '../motor/gonderi.js';
 import { govdeUret, govdeUrunu, VARSAYILAN } from '../motor/sablon-govde.js';
 import { cm, kodYap, olcuYazisi, TURLER } from '../motor/urun.js';
-import { basitUrunYap } from './basit.js?v=495c86e3';
-import { baslik, ekranYaz, git, govde, hemenKaydet, kaydet } from './cerceve.js?v=495c86e3';
-import { gonder } from './gonder.js?v=495c86e3';
-import { sirayaGit } from './sira.js?v=495c86e3';
+import { basitUrunYap } from './basit.js?v=16a20bd0';
+import { baslik, ekranYaz, git, govde, hemenKaydet, kaydet } from './cerceve.js?v=16a20bd0';
+import { gonder } from './gonder.js?v=16a20bd0';
+import { sirayaGit } from './sira.js?v=16a20bd0';
 
 const oda = window.__oda;
 export const uretici = () => Promise.all([import('../motor/uretim.js'), import('../motor/kiyas.js'), import('../motor/izle.js')]);
@@ -144,7 +144,7 @@ export async function sonEkran(t) {
   function bilgisayarda() {
     if (t.yol !== 'mobilya') return el('p', { class: 'soluk' }, 'Kamerayla denemek için ürünü telefonunuzdan ekleyin.');
     const yeri = el('div', { class: 'karekod' });
-    const betik = el('script', { src: new URL('../ortak/qrcode.min.js?v=495c86e3', import.meta.url).href });
+    const betik = el('script', { src: new URL('../ortak/qrcode.min.js?v=16a20bd0', import.meta.url).href });
     betik.onload = () => {
       yeri.innerHTML = new window.QRCode({ content: location.href.split('#')[0] + baglantiYaz(t), padding: 0, ecl: 'L', join: true, container: 'svg-viewbox', color: '#17251c', background: '#ffffff', xmlDeclaration: false }).svg();
       yeri.firstElementChild.setAttribute('role', 'img');

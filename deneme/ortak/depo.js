@@ -1,5 +1,5 @@
 // Telefonda duran listeler: Salonum, hazırlanan sipariş ve proje. Hiçbiri sunucuya gitmez.
-import { bosListe, listeOku, listeYaz } from './liste.js?v=495c86e3';
+import { bosListe, listeOku, listeYaz } from './liste.js?v=16a20bd0';
 
 const anahtar = tip => `kurbak.${document.body.dataset.magaza}.${tip}`;
 

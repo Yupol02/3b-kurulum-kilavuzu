@@ -1,16 +1,16 @@
 // Satıcının ürün ekleme sayfası. Adresteki # hangi ürünün hangi ekranı olduğunu söyler: #3-olcu. Geri tuşu böyle çalışır.
-import { el } from '../ortak/el.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
 import { govdeUret, VARSAYILAN } from '../motor/sablon-govde.js';
 import { TURLER } from '../motor/urun.js';
-import { basitEkran, turAdi } from './basit.js?v=495c86e3';
-import { baslik, ekranYaz, git, hemenKaydet } from './cerceve.js?v=495c86e3';
-import { govdeCiz } from './cizim.js?v=495c86e3';
-import { farkliEkran } from './farkli.js?v=495c86e3';
-import { dene, mobilyaEkrani, mobilyaTaslagi } from './mobilya.js?v=495c86e3';
-import { SIMGE } from './simgeler.js?v=495c86e3';
-import { baglantiOku, sonEkran, uretici } from './son.js?v=495c86e3';
-import { siraEkrani, siraHazirMi } from './sira.js?v=495c86e3';
-import * as depo from './taslak.js?v=495c86e3';
+import { basitEkran, turAdi } from './basit.js?v=16a20bd0';
+import { baslik, ekranYaz, git, hemenKaydet } from './cerceve.js?v=16a20bd0';
+import { govdeCiz } from './cizim.js?v=16a20bd0';
+import { farkliEkran } from './farkli.js?v=16a20bd0';
+import { dene, mobilyaEkrani, mobilyaTaslagi } from './mobilya.js?v=16a20bd0';
+import { SIMGE } from './simgeler.js?v=16a20bd0';
+import { baglantiOku, sonEkran, uretici } from './son.js?v=16a20bd0';
+import { siraEkrani, siraHazirMi } from './sira.js?v=16a20bd0';
+import * as depo from './taslak.js?v=16a20bd0';
 
 const BASITLER = [['vazo'], ['saksi'], ['kase'], ['abajur', 'yuvarlak'], ['tablo'], ['hali'], ['hali', 'yuvarlakDuz'], ['kutu']];
 const MOBILYALAR = ['kitaplik', 'tv', 'ayakkabilik', 'dolap'];

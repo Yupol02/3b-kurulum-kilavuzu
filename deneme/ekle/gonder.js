@@ -1,6 +1,6 @@
 // "Gönder": telefonun paylaşım penceresi, yoksa dosya iner. Kime gideceğini satıcı seçer; sayfa hiçbir yere kendiliğinden bir şey yollamaz.
-import { el } from '../ortak/el.js?v=495c86e3';
-import { hemenKaydet, kaydet } from './cerceve.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
+import { hemenKaydet, kaydet } from './cerceve.js?v=16a20bd0';
 
 function indir(dosya) {
   const adres = URL.createObjectURL(dosya);
@@ -21,7 +21,7 @@ export function gonder(t, dosya) {
     let nasil = 'indi';
     if (paylasir) {
       try {
-        await navigator.share({ files: [d], title: t.ad });
+        await navigator.share({ files: [d] });     // yalnız dosya: başlık da verilince iPhone'da WhatsApp'a yalnız yazının gittiği bildirildi. Ürünün adı dosyanın adında
         nasil = 'paylasildi';
       } catch (h) {
         if (h.name === 'AbortError') return;     // satıcı pencereyi kapattı

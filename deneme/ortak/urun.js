@@ -1,6 +1,6 @@
 // Ürün sayfası: ölçü seçimi, çevirerek bakma, kurulumu adım adım izleme, Salonuma ekleme.
-import { salonOku, yaz } from './depo.js?v=495c86e3';
-import { urunCikar, urunEkle } from './liste.js?v=495c86e3';
+import { salonOku, yaz } from './depo.js?v=16a20bd0';
+import { urunCikar, urunEkle } from './liste.js?v=16a20bd0';
 
 const oda = window.__oda;
 const $ = s => document.querySelector(s);

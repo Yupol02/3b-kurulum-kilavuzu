@@ -1,9 +1,9 @@
 // "Benimki farklı": şemanın ya da ürünün fotoğrafları, ölçüler, ad. Ürünü biz hazırlarız.
-import { el } from '../ortak/el.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
 import { EN_COK_FOTO, farkliGonderisi, gonderiAdi } from '../motor/gonderi.js';
-import { adKutusu, baslik, ekranYaz, kaydet, kutucuk, tamamMi } from './cerceve.js?v=495c86e3';
-import { fotoAl, fotoSec, jpeg, veriAdresi } from './foto.js?v=495c86e3';
-import { gonder } from './gonder.js?v=495c86e3';
+import { adKutusu, baslik, ekranYaz, kaydet, kutucuk, tamamMi } from './cerceve.js?v=16a20bd0';
+import { fotoAl, fotoSec, jpeg, veriAdresi } from './foto.js?v=16a20bd0';
+import { gonder } from './gonder.js?v=16a20bd0';
 
 export function farkliEkran(t) {
   const yer = el('div', { class: 'fotolar' });

@@ -1,7 +1,7 @@
 // Ekranların ortak parçaları: başlık, ölçü kutusu, ad kutusu, ekrandan ekrana geçiş, kayıt.
-import { el } from '../ortak/el.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
 import { cm, cmOku } from '../motor/urun.js';
-import * as depo from './taslak.js?v=495c86e3';
+import * as depo from './taslak.js?v=16a20bd0';
 
 export const govde = document.querySelector('#ekle');
 export const git = (t, ekran) => { location.hash = t ? `#${t.no}-${ekran}` : '#'; };

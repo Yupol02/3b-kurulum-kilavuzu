@@ -1,5 +1,5 @@
 // Fotoğraf seçme ve okuma. Fotoğraf küçültülüp yeniden yazılır: konum bilgisi silinir, telefondan çıkmaz.
-import { el } from '../ortak/el.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
 import { fotoOku } from '../motor/foto.js';
 
 export const jpeg = (tuval, kalite = .88) => new Promise(r => tuval.toBlob(r, 'image/jpeg', kalite));

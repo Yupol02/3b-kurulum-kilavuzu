@@ -1,11 +1,11 @@
 // Mobilya: üç kısa ekran, üstte yazdıkça değişen çizim. Fotoğraf gerekmez; parça listesi ve kurulum sırası şablondan çıkar.
-import { el } from '../ortak/el.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
 import { RENKLER } from '../motor/cekirdek.js';
 import { govdeUret, VARSAYILAN } from '../motor/sablon-govde.js';
 import { cm, TURLER } from '../motor/urun.js';
-import { adKutusu, baslik, ekranYaz, git, hemenKaydet, kaydet, kutucuk, olcuOku, sayac_, secenekler, tamamMi, yenidenKur } from './cerceve.js?v=495c86e3';
-import { bolmeler, govdeCiz } from './cizim.js?v=495c86e3';
-import { KAPAK, TABAN } from './simgeler.js?v=495c86e3';
+import { adKutusu, baslik, ekranYaz, git, hemenKaydet, kaydet, kutucuk, olcuOku, sayac_, secenekler, tamamMi, yenidenKur } from './cerceve.js?v=16a20bd0';
+import { bolmeler, govdeCiz } from './cizim.js?v=16a20bd0';
+import { KAPAK, TABAN } from './simgeler.js?v=16a20bd0';
 
 const EKRANLAR = ['olcu', 'ic', 'gorunus'];
 const HATA_YERI = { gozler: 'ic', raflar: 'ic', kapak: 'ic', taban: 'gorunus', ust: 'gorunus' };      // yazılmayanlar ilk ekranda

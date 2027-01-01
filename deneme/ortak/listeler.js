@@ -1,14 +1,14 @@
 // Sipariş, Salonum ve proje. Adreste # varsa gelen liste gösterilir, yoksa kendi listeniz düzenlenir.
-import { oku, salonOku, yaz } from './depo.js?v=495c86e3';
-import { el } from './el.js?v=495c86e3';
-import { bosListe, listeOku, listeYaz, ODALAR, SINIR, urunCikar, urunEkle, urunSayisi } from './liste.js?v=495c86e3';
+import { oku, salonOku, yaz } from './depo.js?v=16a20bd0';
+import { el } from './el.js?v=16a20bd0';
+import { bosListe, listeOku, listeYaz, ODALAR, SINIR, urunCikar, urunEkle, urunSayisi } from './liste.js?v=16a20bd0';
 
 const { sayfa, kok, magaza } = document.body.dataset;
 const TIP = { siparis: 'siparis', salonum: 'liste', proje: 'proje' }[sayfa];
 const magazaKoku = new URL(kok, location.href);
 const yer = yol => new URL(yol, magazaKoku).href;
 const govde = document.querySelector('#liste');
-const { urunler, gruplar, magaza: magazaBilgi } = await fetch(yer('urunler.json?v=495c86e3')).then(r => r.json());
+const { urunler, gruplar, magaza: magazaBilgi } = await fetch(yer('urunler.json?v=16a20bd0')).then(r => r.json());
 
 /* ---------- Küçük yardımcılar ---------- */
 const urunAdresi = (kod, olcu, ek = '') => {
@@ -22,7 +22,7 @@ const olcuYazisi = (u, i) => {
   return bolunmez(u.olculer.length > 1 ? `${ad}: ${yazi[0].toLocaleLowerCase('tr')}${yazi.slice(1)}` : yazi);
 };
 const taninan = u => urunler[u.kod] && urunler[u.kod].olculer[u.olcu];
-const resim = u => el('img', { src: yer(u.resim + '?v=495c86e3'), width: 1000, height: 1000, alt: '', loading: 'lazy' });
+const resim = u => el('img', { src: yer(u.resim + '?v=16a20bd0'), width: 1000, height: 1000, alt: '', loading: 'lazy' });
 
 /* ---------- Satırlar ---------- */
 function gorunenSatir({ kod, olcu, adet }) {
@@ -72,7 +72,7 @@ function secici(liste, oda, degisti) {
 /* ---------- Bağlantı: gönder, kopyala, karekod, yazdır ---------- */
 let karekodYukle;
 const karekodcu = () => karekodYukle ??= new Promise((tamam, ret) => {
-  const b = el('script', { src: new URL('./qrcode.min.js?v=495c86e3', import.meta.url).href });
+  const b = el('script', { src: new URL('./qrcode.min.js?v=16a20bd0', import.meta.url).href });
   b.onload = () => tamam(window.QRCode);
   b.onerror = () => ret(new Error('karekod inmedi'));
   document.head.append(b);

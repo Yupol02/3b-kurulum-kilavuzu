@@ -1,12 +1,12 @@
 // Kurulum sırası: üstte film, altta numaralı adımlar. Satıcı adımı yukarı ya da aşağı alır, cümleyi değiştirir, sonunda sırayı onaylar.
 // Kurulamayacak sıra kabul edilmez: nedeni ve yapılabilecek olan yazar. Satıcı "Bizde böyle takılıyor" derse adımı biz inceleriz.
-import { el } from '../ortak/el.js?v=495c86e3';
+import { el } from '../ortak/el.js?v=16a20bd0';
 import { gonderiAdi, urunGonderisi } from '../motor/gonderi.js';
 import { govdeUrunu } from '../motor/sablon-govde.js';
 import { EN_COK_CUMLE, EN_COK_NOT, siraDefteri } from '../motor/sira.js';
 import { kodYap, TURLER } from '../motor/urun.js';
-import { baslik, ekrandanCikinca, ekranYaz, git, hemenKaydet, kaydet, yenidenKur } from './cerceve.js?v=495c86e3';
-import { gonder } from './gonder.js?v=495c86e3';
+import { baslik, ekrandanCikinca, ekranYaz, git, hemenKaydet, kaydet, yenidenKur } from './cerceve.js?v=16a20bd0';
+import { gonder } from './gonder.js?v=16a20bd0';
 
 const BEKLE = 350;                               // arka arkaya basılırken film her basışta yeniden hesaplanmasın, ms
 const BIRLIKTE = { 2: 'İkisini', 3: 'Üçünü' };
